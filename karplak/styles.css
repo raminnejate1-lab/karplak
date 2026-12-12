@@ -928,3 +928,54 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
   .estimate-out td{padding:.45rem .15rem}
   .quote-sum strong{font-size:1.2rem}
 }
+
+
+
+/* ============ فونت منو (بی‌نازنین) ============ */
+.nav a,
+.nav-toggle{
+  font-family:'B Nazanin','B Nazanin Regular','Nazanin','IRANNazanin',var(--font);
+  font-size:1.05rem;
+  font-weight:700;
+}
+
+/* ============ تصویر خودرو در ابتدای صفحه ============ */
+.hero-car{
+  margin:0 0 .4rem;padding:1rem;width:100%;
+  background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.02));
+  border:1px solid rgba(216,163,60,.24);border-radius:20px;
+  box-shadow:0 30px 60px -40px rgba(0,0,0,.9);
+}
+.hero-car-svg{width:100%;height:auto;display:block;filter:drop-shadow(0 18px 22px rgba(0,0,0,.45))}
+.hero-car figcaption{
+  margin-top:.5rem;text-align:center;font-size:.76rem;color:rgba(255,255,255,.66);
+}
+@media (max-width:760px){
+  .hero-car{padding:.7rem;border-radius:16px}
+}
+
+/* ============ تماس ============ */
+.contact-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-bottom:1.1rem}
+.contact-card{
+  background:#f9fbff;border:1px solid var(--line);border-radius:14px;
+  padding:1rem 1.1rem;box-shadow:var(--shadow-sm);
+}
+.contact-card h3{margin:0 0 .4rem;font-size:.95rem;color:var(--ink)}
+.contact-card p{margin:0 0 .3rem;font-size:.86rem;color:var(--ink-2)}
+.contact-card a{color:var(--teal);font-weight:700;border-bottom:1px dashed rgba(15,122,110,.4)}
+@media (max-width:760px){
+  .contact-grid{grid-template-columns:1fr}
+}
+
+/* رنگ‌های پرچم ایران برای نشان سایت */
+:root{
+  --flag-red:#da0000;
+  --flag-green:#239f40;
+}
+
+
+/* تصویر خودرو در ابتدای صفحه (سمت راست در RTL) */
+@media (min-width:1001px){
+  .hero-inner{grid-template-columns:.9fr 1.1fr}
+  .hero-visual{order:-1}
+}

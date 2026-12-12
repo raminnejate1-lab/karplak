@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
@@ -20,10 +21,10 @@
     <a class="brand" href="#/home">
       <span class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 40 40" width="34" height="34" role="img" aria-label="کارپلاک">
-          <rect x="3" y="9" width="34" height="22" rx="5" fill="none" stroke="currentColor" stroke-width="2.6"/>
-          <path d="M12 15v10M12 20h4M16 15v10" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" opacity=".85"/>
-          <circle cx="27" cy="17" r="1.6" fill="currentColor"/>
-          <circle cx="27" cy="23" r="1.6" fill="currentColor"/>
+          <rect x="3" y="9" width="34" height="22" rx="5" fill="#fff" stroke="#c9d3e2" stroke-width="1.4"/>
+          <rect x="4.6" y="10.6" width="6" height="18.8" rx="2" fill="#da0000"/>
+          <rect x="29.4" y="10.6" width="6" height="18.8" rx="2" fill="#239f40"/>
+          <path d="M14.5 16h11M14.5 20.5h8M14.5 25h11" stroke="#12233a" stroke-width="2.2" stroke-linecap="round"/>
         </svg>
       </span>
       <span class="brand-text">
@@ -75,7 +76,68 @@
             <li>تعرفه، حمل و ترخیص</li>
           </ul>
         </div>
-        <div class="hero-visual" aria-hidden="true">
+        <div class="hero-visual">
+          <figure class="hero-car">
+            <svg class="hero-car-svg" viewBox="0 0 640 330" role="img" aria-label="خودروی لوکس شاسی‌بلند وارداتی">
+              <defs>
+                <linearGradient id="carBody" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#f4f8ff"/>
+                  <stop offset=".5" stop-color="#cbd7e8"/>
+                  <stop offset="1" stop-color="#7f93ab"/>
+                </linearGradient>
+                <linearGradient id="carGlass" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#2b4160"/>
+                  <stop offset="1" stop-color="#0f1c2d"/>
+                </linearGradient>
+                <linearGradient id="carGround" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="rgba(216,163,60,.34)"/>
+                  <stop offset="1" stop-color="rgba(216,163,60,0)"/>
+                </linearGradient>
+                <radialGradient id="carGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0" stop-color="rgba(216,163,60,.32)"/>
+                  <stop offset="1" stop-color="rgba(216,163,60,0)"/>
+                </radialGradient>
+              </defs>
+
+              <ellipse cx="320" cy="302" rx="248" ry="24" fill="url(#carGround)"/>
+              <circle cx="520" cy="120" r="96" fill="url(#carGlow)"/>
+
+              <path d="M58 246 L58 210 Q58 197 74 194 L128 186 L162 146 Q170 138 186 138 L462 138 Q478 138 486 148 L520 186 L566 196 Q582 200 582 216 L582 246 Z"
+                    fill="url(#carBody)"/>
+              <path d="M186 134 L460 134" stroke="#9fb0c5" stroke-width="6" stroke-linecap="round"/>
+
+              <path d="M178 178 L206 152 Q211 147 220 147 L300 147 L300 178 Z" fill="url(#carGlass)"/>
+              <path d="M310 147 L452 147 Q462 147 467 154 L490 178 L310 178 Z" fill="url(#carGlass)"/>
+              <path d="M70 194 L576 194" stroke="rgba(255,255,255,.55)" stroke-width="2"/>
+
+              <path d="M180 190 L180 244 M306 186 L306 244 M430 190 L430 244" stroke="rgba(20,35,55,.32)" stroke-width="3" stroke-linecap="round"/>
+              <path d="M196 218 L268 218 M324 218 L414 218" stroke="rgba(20,35,55,.22)" stroke-width="4" stroke-linecap="round"/>
+
+              <path d="M546 206 L576 212 L574 226 L546 222 Z" fill="#fff6d8"/>
+              <path d="M58 206 L82 210 L82 226 L58 222 Z" fill="#c0392b"/>
+
+              <rect x="298" y="228" width="76" height="24" rx="5" fill="#f7f9ff" stroke="#1c2a3c" stroke-width="3"/>
+              <text x="336" y="245" text-anchor="middle" font-size="13" font-family="Tahoma,sans-serif" font-weight="bold" fill="#1c2a3c">IR</text>
+
+              <circle cx="168" cy="248" r="46" fill="#0f1a28"/>
+              <circle cx="168" cy="248" r="25" fill="#c9d4e3"/>
+              <circle cx="168" cy="248" r="11" fill="#5c6d84"/>
+              <circle cx="492" cy="248" r="46" fill="#0f1a28"/>
+              <circle cx="492" cy="248" r="25" fill="#c9d4e3"/>
+              <circle cx="492" cy="248" r="11" fill="#5c6d84"/>
+
+              <g>
+                <rect x="36" y="32" width="206" height="34" rx="17" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.2)"/>
+                <text x="139" y="54" text-anchor="middle" font-size="13" font-family="Tahoma,sans-serif" fill="#f2cf83">لندکروزر ۳۰۰ · ۲۰۲۷</text>
+              </g>
+              <g>
+                <rect x="396" y="32" width="206" height="34" rx="17" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.2)"/>
+                <text x="499" y="54" text-anchor="middle" font-size="13" font-family="Tahoma,sans-serif" fill="#f2cf83">FOB ۷۱٬۰۰۰ دلار</text>
+              </g>
+            </svg>
+            <figcaption>نمونه خودروی لوکس وارداتی؛ قیمت تقریبی تمام‌شده در «استعلام قیمت»</figcaption>
+          </figure>
+
           <div class="hero-plate">
             <div class="plate plate--national">
               <span class="plate-band">IR</span>
@@ -96,7 +158,7 @@
               <span class="plate-digits">۲۳۴ ۵۶</span>
             </div>
           </div>
-          <p class="hero-note">پیش‌نمایش نمایشی است؛ شماره واقعی را راهور ناجا تخصیص می‌دهد.</p>
+          <p class="hero-note">پیش‌نمایش پلاک نمایشی است؛ شماره واقعی را راهور ناجا تخصیص می‌دهد.</p>
         </div>
       </div>
     </div>
@@ -1219,6 +1281,19 @@
 
         <section class="block">
           <h2>تماس</h2>
+          <div class="contact-grid">
+            <div class="contact-card">
+              <h3>دفتر مرکزی — بندرعباس</h3>
+              <p>هرمزگان، بندرعباس، خیابان رسالت ۹، ساختمان دلارا، واحد ۶</p>
+              <p><a href="tel:+989128187010" dir="ltr">۰۹۱۲۸۱۸۷۰۱۰</a></p>
+              <p class="hint">شنبه تا چهارشنبه ۹ تا ۱۸ · پنجشنبه ۹ تا ۱۳</p>
+            </div>
+            <div class="contact-card">
+              <h3>شعبه تهران (نمایشی)</h3>
+              <p>تهران، خیابان ولیعصر، بالاتر از پارک‌وی، برج نگین، طبقه ۵، واحد ۱۲</p>
+              <p class="hint">این نشانی نمونه است و هنوز دفتر فعالی در تهران نداریم.</p>
+            </div>
+          </div>
           <form id="contactForm" novalidate>
             <div class="field">
               <label for="contactName">نام <em>*</em></label>
@@ -1323,6 +1398,8 @@
     <div class="footer-brand">
       <strong>کارپلاک</strong>
       <p>سامانه ثبت و شماره‌گذاری خودروهای وارداتی از ۱۵ کشور — پلاک ملی، گذر موقت، منطقه آزاد و ترانزیت.</p>
+      <p>هرمزگان، بندرعباس، خیابان رسالت ۹، ساختمان دلارا، واحد ۶</p>
+      <p><a href="tel:+989128187010" dir="ltr">۰۹۱۲۸۱۸۷۰۱۰</a></p>
     </div>
     <div class="footer-links">
       <a href="#/quote">استعلام قیمت</a>
