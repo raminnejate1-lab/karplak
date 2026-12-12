@@ -218,14 +218,26 @@ const FAQ = [
 ];
 
 const STAGES = [
-  { title: 'ثبت درخواست', time: 'ثبت پرونده و دریافت کد رهگیری' },
-  { title: 'بررسی کارشناس', time: 'هم‌خوانی شاسی، سال ساخت و مدارک' },
-  { title: 'تکمیل مدارک', time: 'رفع نقص مدارک گمرکی و بیمه‌ای' },
-  { title: 'اظهار و ارزیابی گمرکی', time: 'تعیین ارزش گمرکی و تعرفه' },
-  { title: 'پرداخت حقوق ورودی', time: 'پرداخت حقوق ورودی و عوارض' },
-  { title: 'ترخیص / انبار گمرک', time: 'خروج از گمرک یا انتقال به انبار' },
-  { title: 'معاینه فنی و بیمه', time: 'مرکز معاینه فنی و بیمه شخص ثالث' },
-  { title: 'تحویل پلاک و مدارک', time: 'شماره‌گذاری راهور و تحویل پلاک' }
+  { phase: 'خرید و معامله', title: 'درخواست خرید', time: 'ثبت درخواست خریدار و مشخصات خودرو' },
+  { phase: 'خرید و معامله', title: 'پیشنهاد فروشنده', time: 'قیمت و شرایط فروشنده ثبت می‌شود' },
+  { phase: 'خرید و معامله', title: 'پیش‌فاکتور و توافق', time: 'پیش‌فاکتور و توافق نهایی' },
+  { phase: 'خرید و معامله', title: 'قرارداد و وضعیت پرداخت', time: 'وضعیت پرداخت آزمایشی و تأیید دریافت' },
+  { phase: 'صادرات', title: 'پرونده صادرات', time: 'مدارک صادرات و کنترل مالکیت' },
+  { phase: 'صادرات', title: 'بازرسی و گزارش کارشناسی', time: 'گزارش بازرسی خودرو' },
+  { phase: 'صادرات', title: 'تحویل به شرکت حمل', time: 'تحویل خودرو و آماده‌سازی حمل' },
+  { phase: 'حمل', title: 'بیمه و حمل بین‌المللی', time: 'بارنامه و بیمه محموله' },
+  { phase: 'حمل', title: 'رهگیری مسیر', time: 'رهگیری آزمایشی مسیر حمل' },
+  { phase: 'گمرک', title: 'ورود به مرز یا بندر ایران', time: 'تخلیه و قبض انبار' },
+  { phase: 'گمرک', title: 'تشکیل پرونده گمرکی', time: 'اظهارنامه و ارزش گمرکی' },
+  { phase: 'گمرک', title: 'ارزیابی و پرداخت', time: 'حقوق ورودی، مالیات و عوارض' },
+  { phase: 'گمرک', title: 'ترخیص', time: 'پروانه ترخیص یا انتقال به انبار' },
+  { phase: 'استاندارد', title: 'درخواست بررسی استاندارد', time: 'مدارک و مشخصات خودرو' },
+  { phase: 'استاندارد', title: 'تأییدیه استاندارد', time: 'فقط پس از تأیید رسمی' },
+  { phase: 'راهور', title: 'تشکیل پرونده راهور', time: 'مدارک و نوبت بازدید' },
+  { phase: 'راهور', title: 'بازدید و نتیجه بررسی', time: 'نتیجه بازدید و نواقص' },
+  { phase: 'راهور', title: 'شماره‌گذاری', time: 'فقط پس از تأیید معتبر' },
+  { phase: 'تحویل', title: 'تحویل خودرو و مدارک', time: 'صورتجلسه و تصاویر تحویل' },
+  { phase: 'تحویل', title: 'بستن پرونده', time: 'گزارش نهایی دیجیتال' }
 ];
 
 const ROUTE = [
@@ -748,7 +760,7 @@ const CAPTIONS = [
   },
   {
     title: 'پیگیری پرونده',
-    text: 'هشت وضعیت شفاف از «ثبت درخواست» تا «تحویل پلاک».\nکد رهگیری را نگه دارید؛ هر لحظه بدانید پرونده کجاست.\nبدون تماس تلفنی، بدون رفت‌وبرگشت به گمرک.\n#پیگیری_پرونده #شماره_گذاری #کارپلاک'
+    text: 'بیست مرحله شفاف از «درخواست خرید» تا «تحویل خودرو».\nکد رهگیری را نگه دارید؛ هر لحظه بدانید پرونده کجاست.\nمدارک، مراحل و تاریخچه در پرونده دیجیتال همان خودرو.\n#پیگیری_پرونده #شماره_گذاری #کارپلاک'
   }
 ];
 
@@ -1740,7 +1752,354 @@ function orderCardHtml(order) {
       </div>
       ${orderSummary(order)}
       <div class="status-list">${statusListHtml(order.stage || 0)}</div>
+      <div class="success-actions" style="margin-top:.9rem">
+        <a class="btn btn-gold btn-sm" href="#/file?code=${encodeURIComponent(order.code)}">باز کردن پرونده دیجیتال</a>
+      </div>
     </div>`;
+}
+
+/* ==================== پرونده دیجیتال خودرو ==================== */
+const DOC_STATUS = {
+  declared: 'اعلام‌شده',
+  checked: 'بررسی‌شده',
+  verified: 'تأییدشده'
+};
+
+const FILE_DOCS = [
+  { id: 'f-invoice', label: 'فاکتور خرید / پیش‌فاکتور', source: 'فروشنده' },
+  { id: 'f-export', label: 'گواهی صادرات (Export Certificate)', source: 'گمرک مبدأ' },
+  { id: 'f-origin', label: 'گواهی مبدأ (Certificate of Origin)', source: 'اتاق بازرگانی' },
+  { id: 'f-bl', label: 'بارنامه (B/L) یا بلیت رو-رو', source: 'شرکت حمل' },
+  { id: 'f-insurance', label: 'بیمه‌نامه محموله', source: 'شرکت بیمه' },
+  { id: 'f-inspection', label: 'گزارش بازرسی خودرو', source: 'کارشناس' },
+  { id: 'f-declaration', label: 'اظهارنامه گمرک ایران', source: 'کارگزار گمرکی' },
+  { id: 'f-clearance', label: 'ترخیصیه / قبض انبار', source: 'کارگزار گمرکی' },
+  { id: 'f-standard', label: 'تأییدیه استاندارد', source: 'سازمان استاندارد' },
+  { id: 'f-rahvar', label: 'اسناد راهور', source: 'راهور' },
+  { id: 'f-delivery', label: 'صورتجلسه تحویل خودرو', source: 'مسئول تحویل' }
+];
+
+function fileCodeFromHash() {
+  const raw = String(location.hash || '');
+  const q = raw.indexOf('?');
+  if (q < 0) return '';
+
+  const parts = raw.slice(q + 1).split('&');
+  for (let i = 0; i < parts.length; i += 1) {
+    const pair = parts[i].split('=');
+    if (pair[0] === 'code') {
+      try { return decodeURIComponent(pair[1] || ''); } catch (e) { return pair[1] || ''; }
+    }
+  }
+  return '';
+}
+
+function fileOf(order) {
+  if (!order) return null;
+
+  if (!order.file || typeof order.file !== 'object') {
+    order.file = { docs: [], notes: [], audit: [] };
+  }
+
+  const f = order.file;
+  if (!Array.isArray(f.docs)) f.docs = [];
+  if (!Array.isArray(f.notes)) f.notes = [];
+  if (!Array.isArray(f.audit)) f.audit = [];
+
+  FILE_DOCS.forEach((sample) => {
+    if (f.docs.some((d) => d.id === sample.id)) return;
+    f.docs.push({
+      id: sample.id,
+      label: sample.label,
+      source: sample.source,
+      status: 'declared',
+      at: order.createdAt || new Date().toISOString()
+    });
+  });
+
+  if (!f.audit.length) {
+    f.audit.push({
+      at: order.createdAt || new Date().toISOString(),
+      actor: 'کارپلاک',
+      action: 'ایجاد پرونده',
+      detail: 'پرونده دیجیتال برای کد ' + order.code + ' ساخته شد.'
+    });
+  }
+
+  return f;
+}
+
+function saveFileOrder(order) {
+  const all = DB.get(K.orders, []);
+  const index = all.findIndex((o) => o.code === order.code);
+  if (index >= 0) all[index] = order;
+  DB.set(K.orders, all);
+}
+
+function fileAudit(order, action, detail) {
+  const f = fileOf(order);
+  f.audit.unshift({
+    at: new Date().toISOString(),
+    actor: 'کارشناس کارپلاک',
+    action,
+    detail
+  });
+  order.updatedAt = new Date().toISOString();
+}
+
+function fileStage(order, delta) {
+  order.stage = Math.min(Math.max((order.stage || 0) + delta, 0), STAGES.length - 1);
+  const s = STAGES[order.stage];
+  fileAudit(order, delta > 0 ? 'مرحله بعد' : 'مرحله قبل', 'مرحله به «' + s.title + '» (' + s.phase + ') رسید.');
+}
+
+function exportFileCsv(order) {
+  const f = fileOf(order);
+  const rows = [['نوع', 'کد پرونده', 'عنوان', 'وضعیت', 'منبع', 'ثبت‌کننده', 'تاریخ']];
+
+  rows.push(['پرونده', order.code, STAGES[order.stage || 0].title, STAGES[order.stage || 0].phase, '', '', order.updatedAt || '']);
+  f.docs.forEach((d) => rows.push(['مدرک', order.code, d.label, DOC_STATUS[d.status] || d.status, d.source, '', d.at]));
+  f.audit.forEach((a) => rows.push(['تاریخچه', order.code, a.action, a.detail, '', a.actor, a.at]));
+
+  const csv = rows.map((r) => r.map(csvEscape).join(',')).join('\r\n');
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'karplak-' + order.code + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('خروجی CSV پرونده آماده شد', 'ok');
+}
+
+function renderFile() {
+  const box = $('#fileWrap');
+  if (!box) return;
+
+  const code = fileCodeFromHash();
+  const order = findOrder(code);
+  const hint = $('#fileHint');
+  if (hint) hint.hidden = Boolean(code);
+
+  if (!order) {
+    box.innerHTML = `
+      <div class="file-empty">
+        <h2>پرونده پیدا نشد</h2>
+        <p>کد «${esc(code || '—')}» در این مرورگر نیست. از صفحه «پیگیری» کد رهگیری را باز کنید یا از فرم درخواست پرونده بسازید.</p>
+        <div class="success-actions">
+          <a class="btn btn-gold" href="#/track">پیگیری با کد</a>
+          <a class="btn btn-ghost" href="#/order">ثبت درخواست</a>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const f = fileOf(order);
+  const d = order.data || {};
+  const stage = order.stage || 0;
+  const active = STAGES[stage] || STAGES[0];
+  const verified = f.docs.filter((x) => x.status === 'verified').length;
+  const checked = f.docs.filter((x) => x.status === 'checked').length;
+
+  const docs = f.docs.map((doc) => `
+    <tr>
+      <td>${esc(doc.label)}<br><small class="muted">${esc(doc.source)}</small></td>
+      <td><span class="doc-badge doc-badge--${esc(doc.status)}">${esc(DOC_STATUS[doc.status] || doc.status)}</span></td>
+      <td>${faDate(doc.at)}</td>
+      <td>
+        <div class="row-actions">
+          <button type="button" class="mini-btn" data-doc-check="${esc(doc.id)}">بررسی مدارک</button>
+          <button type="button" class="mini-btn mini-btn--gold" data-doc-verify="${esc(doc.id)}">تأیید</button>
+        </div>
+      </td>
+    </tr>`).join('');
+
+  const timeline = STAGES.map((s, i) => {
+    const cls = i < stage ? 'done' : i === stage ? 'current' : 'pending';
+    return `
+      <div class="status-item ${cls}">
+        <span class="status-dot">${i < stage ? '✓' : fa(i + 1)}</span>
+        <span class="status-text">
+          <strong>${esc(s.title)}</strong>
+          <small>${esc(s.phase)} · ${esc(s.time)}</small>
+        </span>
+      </div>`;
+  }).join('');
+
+  const notes = f.notes.length
+    ? f.notes.map((n) => `
+      <div class="mini-row">
+        <span>${esc(n.text)}</span>
+        <small class="muted">${faDate(n.at)}</small>
+      </div>`).join('')
+    : '<p class="hint">یادداشتی ثبت نشده است.</p>';
+
+  const audit = f.audit.map((a) => `
+    <div class="mini-row">
+      <span><strong>${esc(a.action)}</strong><br><small>${esc(a.detail)}</small></span>
+      <small class="muted">${esc(a.actor)} · ${faDate(a.at)}</small>
+    </div>`).join('');
+
+  box.innerHTML = `
+    <section class="file-head">
+      <div>
+        <span class="order-code">${esc(order.code)}</span>
+        <h2>${esc([d.make, d.model, d.year].filter(Boolean).join(' ') || 'پرونده خودرو')}</h2>
+        <p class="muted">ثبت ${faDate(order.createdAt)} · آخرین تغییر ${faDate(order.updatedAt)}</p>
+      </div>
+      <div class="file-actions">
+        <button type="button" class="btn btn-gold btn-sm" data-file-next="1">مرحله بعد</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-file-prev="1">مرحله قبل</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-file-print="1">چاپ پرونده</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-file-csv="1">خروجی CSV</button>
+      </div>
+    </section>
+
+    <div class="file-stats">
+      <div><span>مرحله فعلی</span><strong>${esc(active.title)}</strong><small>${esc(active.phase)}</small></div>
+      <div><span>پیشرفت</span><strong>${fa(Math.round((stage + 1) / STAGES.length * 100))}٪</strong><small>${fa(stage + 1)} از ${fa(STAGES.length)}</small></div>
+      <div><span>مدارک تأییدشده</span><strong>${fa(verified)}</strong><small>${fa(checked)} بررسی‌شده از ${fa(f.docs.length)}</small></div>
+      <div><span>وضعیت پرداخت</span><strong>آزمایشی</strong><small>پرداخت واقعی انجام نمی‌شود</small></div>
+    </div>
+
+    <div class="file-grid">
+      <section class="block">
+        <header class="block-head"><h2>مشخصات پرونده</h2><p>اطلاعات ثبت‌شده در فرم درخواست و بازار.</p></header>
+        <dl class="spec-list spec-list--light">
+          <div><dt>مشتری</dt><dd>${esc(d.customerName || '—')}</dd></div>
+          <div><dt>موبایل</dt><dd dir="ltr">${esc(d.phone || '—')}</dd></div>
+          <div><dt>خودرو</dt><dd>${esc([d.make, d.model, d.year].filter(Boolean).join(' ') || '—')}</dd></div>
+          <div><dt>شاسی (VIN)</dt><dd dir="ltr">${esc(d.vin || '—')}</dd></div>
+          <div><dt>مبدأ</dt><dd>${esc([d.originCity, d.originCountry].filter(Boolean).join(' · ') || '—')}</dd></div>
+          <div><dt>مرز ورودی</dt><dd>${esc(d.destPort || '—')}</dd></div>
+          <div><dt>گمرک مقصد</dt><dd>${esc(d.destCustoms || '—')}</dd></div>
+          <div><dt>نوع پلاک</dt><dd>${esc(d.plateTypeLabel || '—')}</dd></div>
+        </dl>
+      </section>
+
+      <section class="block">
+        <header class="block-head"><h2>مدارک پرونده</h2><p>سه سطح: اعلام‌شده، بررسی‌شده، تأییدشده. تأیید نهایی فقط با سند معتبر.</p></header>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>مدرک</th><th>وضعیت</th><th>تاریخ ثبت</th><th>عملیات</th></tr></thead>
+            <tbody>${docs}</tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <section class="block">
+      <header class="block-head"><h2>مراحل پرونده</h2><p>بیست مرحله از خرید تا تحویل؛ مرحله فعلی طلایی است.</p></header>
+      <div class="status-list status-list--grid">${timeline}</div>
+    </section>
+
+    <div class="file-grid">
+      <section class="block">
+        <header class="block-head"><h2>یادداشت‌ها</h2><p>یادداشت داخلی پرونده؛ در Audit Trail هم ثبت می‌شود.</p></header>
+        <form id="fileNoteForm" class="file-note-form">
+          <input class="input" id="fileNote" type="text" placeholder="مثال: اصلاح شماره شاسی در گواهی صادرات" maxlength="160">
+          <button type="submit" class="btn btn-gold btn-sm">ثبت یادداشت</button>
+        </form>
+        <div class="mini-list">${notes}</div>
+      </section>
+
+      <section class="block">
+        <header class="block-head"><h2>تاریخچه تغییرات</h2><p>Audit Trail: هر تغییر با تاریخ و ثبت‌کننده.</p></header>
+        <div class="mini-list">${audit}</div>
+      </section>
+    </div>`;
+}
+
+function initFile() {
+  const box = $('#fileWrap');
+  if (!box) return;
+
+  box.addEventListener('click', (e) => {
+    const t = e.target;
+    if (!t || !t.dataset) return;
+
+    const order = findOrder(fileCodeFromHash());
+    if (!order) return;
+    const f = fileOf(order);
+
+    if (t.dataset.fileNext !== undefined) {
+      fileStage(order, 1);
+      saveFileOrder(order);
+      renderFile();
+      toast('پرونده به مرحله بعد رفت', 'ok');
+      return;
+    }
+
+    if (t.dataset.filePrev !== undefined) {
+      fileStage(order, -1);
+      saveFileOrder(order);
+      renderFile();
+      toast('پرونده به مرحله قبل برگشت', 'ok');
+      return;
+    }
+
+    if (t.dataset.docCheck) {
+      const doc = f.docs.find((x) => x.id === t.dataset.docCheck);
+      if (!doc) return;
+      if (doc.status !== 'declared') {
+        toast('این مدرک قبلاً بررسی شده است', 'err');
+        return;
+      }
+      doc.status = 'checked';
+      doc.at = new Date().toISOString();
+      fileAudit(order, 'بررسی مدرک', doc.label + ' از روی مدارک بررسی شد.');
+      saveFileOrder(order);
+      renderFile();
+      toast('مدرک بررسی‌شده شد', 'ok');
+      return;
+    }
+
+    if (t.dataset.docVerify) {
+      const doc = f.docs.find((x) => x.id === t.dataset.docVerify);
+      if (!doc) return;
+      if (doc.status !== 'checked') {
+        toast('اول مدرک را بررسی کنید', 'err');
+        return;
+      }
+      doc.status = 'verified';
+      doc.at = new Date().toISOString();
+      fileAudit(order, 'تأیید مدرک', doc.label + ' تأییدشده ثبت شد؛ تأیید رسمی فقط با سند معتبر.');
+      saveFileOrder(order);
+      renderFile();
+      toast('مدرک تأییدشده شد', 'ok');
+      return;
+    }
+
+    if (t.dataset.filePrint !== undefined) {
+      window.print();
+    }
+
+    if (t.dataset.fileCsv !== undefined) {
+      exportFileCsv(order);
+    }
+  });
+
+  box.addEventListener('submit', (e) => {
+    if (!e.target || e.target.id !== 'fileNoteForm') return;
+    e.preventDefault();
+
+    const order = findOrder(fileCodeFromHash());
+    if (!order) return;
+
+    const input = $('#fileNote');
+    const text = input ? String(input.value || '').trim() : '';
+    if (!text) {
+      toast('متن یادداشت را بنویسید', 'err');
+      return;
+    }
+
+    const f = fileOf(order);
+    f.notes.unshift({ at: new Date().toISOString(), text });
+    fileAudit(order, 'یادداشت', text);
+    saveFileOrder(order);
+    renderFile();
+    toast('یادداشت ثبت شد', 'ok');
+  });
 }
 
 function findOrder(code) {
@@ -1895,7 +2254,7 @@ function renderAdmin() {
         <td>${faDate(o.createdAt)}</td>
         <td>
           <div class="row-actions">
-            <button type="button" class="mini-btn mini-btn--gold" data-open="${esc(o.code)}">مشاهده</button>
+            <button type="button" class="mini-btn mini-btn--gold" data-open="${esc(o.code)}">پرونده</button>
             <button type="button" class="mini-btn" data-advance="${i}">مرحله بعد</button>
             <button type="button" class="mini-btn mini-btn--danger" data-del="${i}">حذف</button>
           </div>
@@ -1921,6 +2280,7 @@ function initAdmin() {
     if (!order) return;
     order.stage = Number(sel.value);
     order.updatedAt = new Date().toISOString();
+    fileAudit(order, 'تغییر مرحله', 'مرحله به «' + STAGES[order.stage].title + '» تغییر کرد.');
     DB.set(K.orders, all);
     toast('مرحله پرونده ' + order.code + ' به‌روز شد', 'ok');
     renderAdmin();
@@ -1934,8 +2294,7 @@ function initAdmin() {
       const all = DB.get(K.orders, []);
       const order = all[Number(t.dataset.advance)];
       if (!order) return;
-      order.stage = Math.min((order.stage || 0) + 1, STAGES.length - 1);
-      order.updatedAt = new Date().toISOString();
+      fileStage(order, 1);
       DB.set(K.orders, all);
       renderAdmin();
       toast('پرونده ' + order.code + ' به مرحله بعد رفت', 'ok');
@@ -1953,12 +2312,7 @@ function initAdmin() {
     }
 
     if (t.dataset.open) {
-      const order = findOrder(t.dataset.open);
-      location.hash = '#/track';
-      const input = $('#trackCode');
-      if (input && order) input.value = order.code;
-      const out = $('#trackResult');
-      if (out && order) out.innerHTML = orderCardHtml(order);
+      location.hash = '#/file?code=' + encodeURIComponent(t.dataset.open);
     }
   });
 
@@ -3561,7 +3915,7 @@ function initMarket() {
 }
 
 /* ==================== مسیریابی ==================== */
-const ROUTES = ['home', 'quote', 'order', 'plates', 'market', 'route', 'track', 'marketing', 'about', 'admin'];
+const ROUTES = ['home', 'quote', 'order', 'plates', 'market', 'route', 'track', 'file', 'marketing', 'about', 'admin'];
 
 function navigate() {
   const raw = String(location.hash || '').replace(/^#\/?/, '').split('?')[0];
@@ -3577,6 +3931,7 @@ function navigate() {
   if (toggle) toggle.setAttribute('aria-expanded', 'false');
 
   if (name === 'admin') renderAdmin();
+  if (name === 'file') renderFile();
   if (name === 'market') renderMarketPage();
   window.scrollTo({ top: 0, behavior: 'auto' });
 }
@@ -3592,6 +3947,7 @@ function init() {
   initWizard();
   initQuote();
   initTrack();
+  initFile();
   initEstimator();
   initContact();
   initAdmin();

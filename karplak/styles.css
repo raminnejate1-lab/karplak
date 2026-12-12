@@ -979,3 +979,59 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
   .hero-inner{grid-template-columns:.9fr 1.1fr}
   .hero-visual{order:-1}
 }
+
+
+
+/* ============ پرونده دیجیتال خودرو ============ */
+.file-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+  background:linear-gradient(150deg,#0f1d30,#1d3350);color:#fff;
+  border-radius:20px;padding:1.3rem 1.4rem;box-shadow:var(--shadow);margin-bottom:1rem;
+}
+.file-head h2{color:#fff;margin:.25rem 0 .2rem;font-size:1.15rem}
+.file-head .muted{color:rgba(255,255,255,.6);margin:0;font-size:.78rem}
+.file-head .order-code{color:var(--gold-2)}
+.file-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+.file-head .btn-ghost{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.26);color:#fff}
+
+.file-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin-bottom:1.4rem}
+.file-stats > div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.85rem 1rem;box-shadow:var(--shadow-sm)}
+.file-stats span{display:block;font-size:.72rem;color:var(--muted)}
+.file-stats strong{display:block;font-size:1.05rem;color:var(--ink);margin:.1rem 0}
+.file-stats small{font-size:.73rem;color:var(--muted)}
+
+.file-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.4rem}
+.spec-list--light div{border-bottom:1px dashed var(--line);padding-bottom:.3rem}
+.spec-list--light dt{color:var(--muted)}
+.spec-list--light dd{color:var(--ink-2);text-align:end}
+
+.doc-badge{font-size:.72rem;font-weight:700;border-radius:999px;padding:.16rem .6rem;display:inline-block;white-space:nowrap}
+.doc-badge--declared{background:#eef2f9;color:#5d6b80}
+.doc-badge--checked{background:#fff4e2;color:#7a5a12}
+.doc-badge--verified{background:#e7f5f1;color:#0f6b60}
+
+.status-list--grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.2rem .9rem}
+.status-list--grid .status-item{border-bottom:1px dashed var(--line)}
+.mini-list{display:grid;gap:.35rem;margin-top:.6rem}
+.file-note-form{display:flex;gap:.5rem;align-items:center;margin-top:.4rem}
+.file-note-form .input{flex:1}
+.file-empty{text-align:center;padding:1.6rem 1rem;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.file-empty h2{margin-bottom:.4rem}
+.file-empty p{color:var(--muted);font-size:.88rem;max-width:52ch;margin:0 auto 1rem}
+
+@media (max-width:900px){
+  .file-stats{grid-template-columns:repeat(2,1fr)}
+  .file-grid,.status-list--grid{grid-template-columns:1fr}
+  .file-head{padding:1.05rem}
+  .file-note-form{flex-wrap:wrap}
+}
+
+@media print{
+  .site-header,.site-footer,.file-actions,.toast,.hint,.file-note-form{display:none!important}
+  body{background:#fff;color:#000}
+  .view{display:none!important}
+  #view-file{display:block!important}
+  .file-head{background:#fff!important;color:#000!important;box-shadow:none;border:1px solid #ccc}
+  .file-head h2,.file-head .order-code{color:#000!important}
+  .card,.file-stats > div{box-shadow:none}
+}
