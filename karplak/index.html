@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=4">
     <link rel="icon" type="image/svg+xml" href="icon.svg">
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -34,27 +34,15 @@
     </a>
 
     <nav class="nav" id="mainNav" aria-label="منوی اصلی">
-      <a href="#/home">خانه</a>
-      <a href="#/global">بازار جهانی</a>
-      <a href="#/quote">استعلام قیمت</a>
-      <a href="#/order">ثبت درخواست</a>
-      <a href="#/plates">انواع پلاک</a>
-      <a href="#/market">بازار اعضا</a>
-      <a href="#/services">بازار خدمات</a>
-      <a href="#/route">مسیر واردات</a>
+      <a href="#/cars">خودروها</a>
+      <a href="#/cost">محاسبه هزینه</a>
+      <a href="#/steps">مراحل واردات</a>
       <a href="#/track">پیگیری</a>
-      <a href="#/file">پرونده خودرو</a>
-      <a href="#/ai">آزمایشگاه AI</a>
-      <a href="#/countries">کشورها</a>
-      <a href="#/dash">داشبورد</a>
-      <a href="#/deals">معاملات</a>
-      <a href="#/reports">گزارش‌ها</a>
-      <a href="#/help">راهنما</a>
-      <a href="#/marketing">معرفی و بازاریابی</a>
+      <a href="#/contact">تماس</a>
     </nav>
 
     <div class="header-actions">
-      <a href="#/quote" class="btn btn-gold btn-sm">استعلام قیمت</a>
+      <a href="#/cost" class="btn btn-gold btn-sm">محاسبه هزینه</a>
       <button class="nav-toggle" id="navToggle" aria-label="باز کردن منو" aria-expanded="false">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
@@ -76,8 +64,25 @@
             را در یک مسیر یکپارچه مدیریت کن.
           </p>
           <div class="hero-cta">
-            <a href="#/global" class="btn btn-gold">مشاهده خودروها</a>
-            <a href="#/order" class="btn btn-ghost">شروع درخواست خرید</a>
+            <a href="#/cars" class="btn btn-gold">مشاهده خودروها</a>
+            <a href="#/cost" class="btn btn-ghost">محاسبه هزینه</a>
+          </div>
+          <div class="entry-grid">
+            <a class="entry-card" href="#/cars" id="entryBuyer">
+              <span class="entry-tag">خریدار</span>
+              <strong>خودرو را انتخاب کن</strong>
+              <small>بانک خودرو، مقایسه و برآورد تا شماره‌گذاری</small>
+            </a>
+            <a class="entry-card" href="#/sellers" id="entrySeller">
+              <span class="entry-tag">فروشنده</span>
+              <strong>خودرو عرضه کن</strong>
+              <small>پنل انگلیسی و عربی؛ نمایش پس از تأیید مجوز</small>
+            </a>
+            <a class="entry-card" href="#/sellers" id="entryService">
+              <span class="entry-tag">خدمات‌دهنده</span>
+              <strong>خدمت خود را ثبت کن</strong>
+              <small>بازرسی، حمل، بیمه، ترخیص و تحویل</small>
+            </a>
           </div>
           <ul class="hero-badges">
             <li>۱۵ کشور مبدأ</li>
@@ -655,6 +660,221 @@
     </div>
   </section>
 
+  <!-- ==================== CARS ==================== -->
+  <section class="view" id="view-cars">
+    <div class="page-head">
+      <div class="wrap">
+        <span class="eyebrow">بانک خودرو</span>
+        <h1>خودروها</h1>
+        <p>همه ردیف‌های بانک خودرو؛ قیمت و مشخصاتی که ثبت نشده، «نیازمند استعلام» است و حدس زده نمی‌شود.</p>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="market-toolbar">
+        <input class="input" id="cSearch" type="search" placeholder="جست‌وجو: برند یا مدل">
+        <select class="input" id="cBrand"><option value="">همه برندها</option></select>
+        <select class="input" id="cYear"><option value="">همه سال‌ها</option></select>
+        <select class="input" id="cFuel"><option value="">همه سوخت‌ها</option></select>
+        <button type="button" class="mini-btn" id="cClear">حذف فیلترها</button>
+      </div>
+      <div class="filter-row">
+        <input class="input" id="cBudget" type="text" inputmode="numeric" placeholder="بودجه (تومان) — پیشنهاد بر اساس FOB">
+        <button type="button" class="mini-btn" id="cBudgetBtn">پیشنهاد بر اساس بودجه</button>
+        <button type="button" class="mini-btn" id="cCompareBtn">مقایسه انتخاب‌شده‌ها</button>
+      </div>
+      <p class="hint" id="cCount"></p>
+      <div class="global-grid" id="cResults"></div>
+      <section class="block" id="compareBox" hidden>
+        <header class="block-head"><h2>مقایسه خودروها</h2><p>حداکثر سه خودرو؛ فقط داده‌های ثبت‌شده مقایسه می‌شوند.</p></header>
+        <div class="table-wrap"><table class="table"><thead id="compareHead"></thead><tbody id="compareBody"></tbody></table></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ==================== COST ==================== -->
+  <section class="view" id="view-cost">
+    <div class="page-head">
+      <div class="wrap">
+        <span class="eyebrow">محاسبه هزینه</span>
+        <h1>برآورد هزینه تا شماره‌گذاری</h1>
+        <p>فرمول‌ها مطابق شیت «محاسبه» است. خانه خالی حدس زده نمی‌شود؛ برآورد ناقص علامت می‌خورد.</p>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="regulation-bar" id="regulationBar"></div>
+
+      <section class="block">
+        <header class="block-head"><h2>۱) انتخاب خودرو</h2><p>برند، مدل و سال از بانک خودرو.</p></header>
+        <div class="grid grid--3">
+          <div class="field"><label for="costBrand">برند</label><select class="input" id="costBrand"></select></div>
+          <div class="field"><label for="costModel">مدل / تیپ</label><select class="input" id="costModel"></select></div>
+          <div class="field"><label for="costYear">سال ساخت</label><select class="input" id="costYear"></select></div>
+        </div>
+        <div class="cost-car" id="costCar"></div>
+      </section>
+
+      <section class="block">
+        <header class="block-head"><h2>۲) هزینه‌های پایه</h2><p>هر خانه خالی یعنی «نیازمند استعلام»؛ عدد از پیش گذاشته نشده.</p></header>
+        <div class="grid grid--3">
+          <div class="field"><label for="costFob">FOB (دلار)</label><input class="input" id="costFob" type="text" inputmode="numeric" placeholder="نیازمند استعلام"></div>
+          <div class="field"><label for="costFreight">حمل (دلار)</label><input class="input" id="costFreight" type="text" inputmode="numeric" placeholder="خالی = نیازمند استعلام"></div>
+          <div class="field"><label for="costInsurance">بیمه (دلار)</label><input class="input" id="costInsurance" type="text" inputmode="numeric" placeholder="خالی = نیازمند استعلام"></div>
+          <div class="field"><label for="costCustomsValue">ارزش گمرکی اعلام‌شده (دلار، اختیاری)</label><input class="input" id="costCustomsValue" type="text" inputmode="numeric" placeholder="خالی = مبنای CIF"></div>
+          <div class="field"><label for="costRate">نرخ دلار (تومان)</label><input class="input" id="costRate" type="text" inputmode="numeric" placeholder="نیازمند استعلام"></div>
+          <div class="field"><label for="costDuty">نرخ حقوق ورودی (٪)</label><input class="input" id="costDuty" type="text" readonly></div>
+        </div>
+        <details class="rates-box">
+          <summary>نرخ‌ها و منبع هر نرخ (قابل ویرایش)</summary>
+          <div class="grid grid--2" id="ratesGrid"></div>
+          <div class="filter-row">
+            <button type="button" class="mini-btn" id="ratesReset">نرخ‌های پیش‌فرض فایل</button>
+            <label class="mini-btn file-btn">بارگذاری نرخ‌ها (CSV)<input type="file" id="ratesUpload" accept=".csv,text/csv" hidden></label>
+          </div>
+          <p class="hint">فایل اکسل را با فرمت CSV ذخیره کنید: ستون اول کلید نرخ (مثل petrol2000 یا ارزش افزوده) و ستون دوم مقدار. مقدارها اعشاری‌اند (۰٫۴ = ۴۰٪).</p>
+        </details>
+      </section>
+
+      <section class="block">
+        <header class="block-head"><h2>۳) هزینه‌های تومانی</h2><p>این چهار قلم در فایل نرخ تأییدشده ندارند؛ خودت وارد کن یا خالی بگذار تا برآورد «ناقص» بماند.</p></header>
+        <div class="grid grid--2" id="otherGrid"></div>
+      </section>
+
+      <section class="block">
+        <header class="block-head"><h2>۴) برآورد</h2><p>ریزبه‌ریز تا شماره‌گذاری به دلار و تومان.</p></header>
+        <div class="filter-row">
+          <button type="button" class="btn btn-gold" id="costCalc">محاسبه برآورد</button>
+          <button type="button" class="mini-btn" id="costPrint">چاپ برآورد</button>
+          <button type="button" class="mini-btn" id="costCsv">خروجی CSV</button>
+        </div>
+        <div class="estimate-out" id="costOut"><p class="hint">خودرو را انتخاب و هزینه‌ها را پر کنید.</p></div>
+        <div class="notice cost-warning">
+          <h3>هشدار مهم</h3>
+          <p>این عدد برآورد است، قیمت قطعی و مجوز واردات نیست. ارزش گمرکی، درصد نهایی و مجوزها را گمرک و مراجع رسمی تعیین می‌کنند.</p>
+        </div>
+        <div class="check-row">
+          <label class="check"><input type="checkbox" id="costConfirm"><span>شرایط و مدارک را خوانده‌ام و می‌دانم این برآورد قطعی نیست.</span></label>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ==================== SELLERS ==================== -->
+  <section class="view" id="view-sellers">
+    <div class="page-head">
+      <div class="wrap">
+        <span class="eyebrow">پنل فروشنده و خدمات‌دهنده</span>
+        <h1>ثبت خودرو و خدمات</h1>
+        <p>ثبت خودرو با عکس، مشخصات، قیمت و مدارک؛ نمایش پروفایل فقط پس از تأیید مجوز.</p>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="filter-row">
+        <span class="hint">زبان پنل:</span>
+        <button type="button" class="chip is-active" data-panel-lang="fa">فارسی</button>
+        <button type="button" class="chip" data-panel-lang="en">English</button>
+        <button type="button" class="chip" data-panel-lang="ar">العربية</button>
+      </div>
+      <div class="origin-note">نمایش پروفایل فروشنده و خدمات‌دهنده فقط پس از تأیید مجوز است. تأیید در این نسخه مرورگری انجام نمی‌شود و هیچ مجوزی صادر نمی‌شود.</div>
+
+      <div class="file-grid">
+        <section class="block">
+          <header class="block-head"><h2 id="sellerFormTitle">ثبت خودرو</h2><p id="sellerFormNote">مشخصات را دقیق وارد کنید؛ خانه خالی «نیازمند استعلام» می‌ماند.</p></header>
+          <form id="sellerForm" class="grid grid--2">
+            <div class="field"><label for="sBrand">Brand / برند <em>*</em></label><input class="input" id="sBrand" type="text" dir="ltr"></div>
+            <div class="field"><label for="sModel">Model / مدل <em>*</em></label><input class="input" id="sModel" type="text" dir="ltr"></div>
+            <div class="field"><label for="sYear">Year / سال</label><input class="input" id="sYear" type="text" inputmode="numeric"></div>
+            <div class="field"><label for="sCountry">Country / کشور</label><input class="input" id="sCountry" type="text"></div>
+            <div class="field"><label for="sCc">Engine / حجم موتور</label><input class="input" id="sCc" type="text" inputmode="numeric"></div>
+            <div class="field"><label for="sFuel">Fuel / سوخت</label><select class="input" id="sFuel"><option value="">—</option><option>بنزینی</option><option>هیبرید</option><option>برقی</option><option>دیزلی</option></select></div>
+            <div class="field"><label for="sPrice">Price / قیمت</label><input class="input" id="sPrice" type="text" inputmode="numeric"></div>
+            <div class="field"><label for="sCurrency">Currency / ارز</label><select class="input" id="sCurrency"><option>AED</option><option>USD</option><option>EUR</option><option>IRR</option></select></div>
+            <div class="field"><label for="sLicense">License / مجوز</label><input class="input" id="sLicense" type="text" dir="ltr"></div>
+            <div class="field"><label for="sPhoto">Photo / عکس</label><input class="input" id="sPhoto" type="file" accept="image/*"></div>
+            <div class="field field--full"><label for="sDocs">Documents / مدارک</label><textarea class="input" id="sDocs" rows="2" placeholder="Export certificate, invoice, B/L…"></textarea></div>
+            <div class="field field--full"><label class="check"><input type="checkbox" id="sConfirm"><span id="sellerConfirmText">صحّت اطلاعات را می‌پذیرم و می‌دانم مسئولیت قانونی این آگهی با من است.</span></label></div>
+            <div class="field field--full"><button type="submit" class="btn btn-gold" id="sellerSubmit">ثبت برای بررسی</button></div>
+          </form>
+          <p class="hint" id="sellerStatus"></p>
+        </section>
+
+        <section class="block">
+          <header class="block-head"><h2>درخواست‌های من</h2><p>هر ثبت با وضعیت «در انتظار تأیید مجوز» ذخیره می‌شود.</p></header>
+          <div class="mini-list" id="sellerRequests"></div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== STEPS ==================== -->
+  <section class="view" id="view-steps">
+    <div class="page-head">
+      <div class="wrap">
+        <span class="eyebrow">مراحل واردات</span>
+        <h1>هشت مرحله، مسئول هر مرحله</h1>
+        <p>کارپلاک هماهنگ می‌کند؛ مسئولیت قانونی هر کار با همان شرکت است.</p>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="mini-list" id="stepsList"></div>
+    </div>
+  </section>
+
+  <!-- ==================== CONTACT ==================== -->
+  <section class="view" id="view-contact">
+    <div class="page-head">
+      <div class="wrap">
+        <span class="eyebrow">تماس</span>
+        <h1>تماس و قوانین</h1>
+        <p>نشانی دفتر، راه تماس و شرایط استفاده و حریم خصوصی.</p>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="contact-grid">
+        <div class="contact-card">
+          <h3>دفتر بندرعباس</h3>
+          <p>هرمزگان، بندرعباس، خیابان رسالت ۹، ساختمان دلارا، واحد ۶</p>
+          <p><a href="tel:+989128187010" dir="ltr">۰۹۱۲۸۱۸۷۰۱۰</a></p>
+        </div>
+        <div class="contact-card">
+          <h3>وضعیت این نسخه</h3>
+          <p>نمونه مرورگری؛ داده‌ها فقط در همین مرورگر می‌مانند.</p>
+          <p class="hint">هیچ اتصال دولتی یا تأییدیه رسمی در این نسخه وجود ندارد.</p>
+        </div>
+      </div>
+      <section class="block">
+        <header class="block-head"><h2>اطلاع‌رسانی تغییر مقررات</h2><p>شماره یا ایمیل بگذار تا تغییر تاریخ مقررات را در همین مرورگر ببینی.</p></header>
+        <form id="notifyForm" class="filter-row">
+          <input class="input" id="notifyContact" type="text" placeholder="۰۹۱۲… یا name@example.com">
+          <button type="submit" class="btn btn-gold btn-sm">فعال کردن اطلاع‌رسانی</button>
+        </form>
+        <div class="mini-list" id="notifyList"></div>
+      </section>
+      <div class="file-grid">
+        <section class="block">
+          <header class="block-head"><h2>قوانین استفاده</h2></header>
+          <ul class="bullet-list">
+            <li>کارپلاک هماهنگ‌کننده است؛ هر شرکت مسئولیت قانونی کار خودش را دارد.</li>
+            <li>برآوردها تقریبی‌اند و قیمت قطعی یا مجوز واردات نیستند.</li>
+            <li>اطلاعات قانونی با تاریخ و منبع نمایش داده می‌شود و باید دوباره تأیید شود.</li>
+            <li>هیچ ادعای اتصال یا تأیید دولتی وجود ندارد.</li>
+          </ul>
+        </section>
+        <section class="block">
+          <header class="block-head"><h2>حریم خصوصی</h2></header>
+          <ul class="bullet-list">
+            <li>در این نسخه همه داده‌ها در مرورگر خودت ذخیره می‌شود.</li>
+            <li>مدرک هویتی واقعی آپلود نکن؛ داده‌ها آزمایشی است.</li>
+            <li>با پاک کردن داده‌های مرورگر، همه پرونده‌ها پاک می‌شوند.</li>
+            <li>برای نسخه عملیاتی، ذخیره‌سازی به سرور و مجوزهای لازم منتقل می‌شود.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </section>
+
   <!-- ==================== QUOTE ==================== -->
   <section class="view" id="view-quote">
     <div class="page-head">
@@ -1228,6 +1448,10 @@
         <button type="submit" class="btn btn-gold">جست‌وجو</button>
       </form>
       <p class="hint">کد رهگیری در پایان ثبت درخواست به شما نمایش داده می‌شود.</p>
+      <section class="block">
+        <header class="block-head"><h2>مراحل، مسئول و مهلت</h2><p>مسئولیت هر مرحله با همان شرکت است؛ کارپلاک هماهنگ می‌کند.</p></header>
+        <div class="mini-list" id="trackSteps"></div>
+      </section>
       <div id="trackResult"></div>
     </div>
   </section>
@@ -1598,9 +1822,9 @@
               <p class="hint">شنبه تا چهارشنبه ۹ تا ۱۸ · پنجشنبه ۹ تا ۱۳</p>
             </div>
             <div class="contact-card">
-              <h3>شعبه تهران (نمایشی)</h3>
-              <p>تهران، خیابان ولیعصر، بالاتر از پارک‌وی، برج نگین، طبقه ۵، واحد ۱۲</p>
-              <p class="hint">این نشانی نمونه است و هنوز دفتر فعالی در تهران نداریم.</p>
+              <h3>وضعیت این نسخه</h3>
+              <p>نمونه مرورگری؛ همه داده‌ها در همین مرورگر ذخیره می‌شوند.</p>
+              <p class="hint">هیچ اتصال دولتی، تأییدیه رسمی یا مجوزی در این نسخه وجود ندارد.</p>
             </div>
           </div>
           <form id="contactForm" novalidate>
@@ -1711,15 +1935,11 @@
       <p><a href="tel:+989128187010" dir="ltr">۰۹۱۲۸۱۸۷۰۱۰</a></p>
     </div>
     <div class="footer-links">
-      <a href="#/quote">استعلام قیمت</a>
-      <a href="#/order">ثبت درخواست</a>
-      <a href="#/plates">انواع پلاک</a>
-      <a href="#/market">بازار اعضا</a>
-      <a href="#/route">مسیر واردات</a>
+      <a href="#/cars">خودروها</a>
+      <a href="#/cost">محاسبه هزینه</a>
+      <a href="#/steps">مراحل واردات</a>
       <a href="#/track">پیگیری</a>
-      <a href="#/marketing">بازاریابی</a>
-      <a href="#/about">درباره و تماس</a>
-      <a href="#/admin">پنل کارشناسان</a>
+      <a href="#/contact">تماس</a>
     </div>
     <div class="footer-note">
       <p>راهنمای عمومی؛ مرجع نهایی گمرک ایران و راهور ناجا است.</p>
@@ -1736,6 +1956,6 @@
   </div>
 </noscript>
 
-<script src="app.js?v=6" defer></script>
+<script src="app.js?v=8" defer></script>
 </body>
 </html>

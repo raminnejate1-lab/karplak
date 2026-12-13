@@ -3922,7 +3922,7 @@ function initMarket() {
 }
 
 /* ==================== مسیریابی ==================== */
-const ROUTES = ['home', 'global', 'car', 'quote', 'order', 'plates', 'market', 'services', 'route', 'track', 'file', 'deals', 'ai', 'gov', 'countries', 'dash', 'reports', 'help', 'marketing', 'about', 'admin'];
+const ROUTES = ['home', 'cars', 'cost', 'sellers', 'steps', 'contact', 'track', 'file', 'global', 'car', 'quote', 'order', 'plates', 'market', 'services', 'route', 'deals', 'ai', 'gov', 'countries', 'dash', 'reports', 'help', 'marketing', 'about', 'admin'];
 
 function navigate() {
   const raw = String(location.hash || '').replace(/^#\/?/, '').split('?')[0];
@@ -3937,6 +3937,10 @@ function navigate() {
   const toggle = $('#navToggle');
   if (toggle) toggle.setAttribute('aria-expanded', 'false');
 
+  if (name === 'cars') renderCarsPage();
+  if (name === 'cost') renderCostPage();
+  if (name === 'sellers') renderSellers();
+  if (name === 'steps') renderSteps();
   if (name === 'admin') renderAdmin();
   if (name === 'file') renderFile();
   if (name === 'global') renderGlobal();
@@ -3964,6 +3968,7 @@ function init() {
   initQuote();
   initTrack();
   initFile();
+  initCore();
   initGlobal();
   initServices();
   initAi();
@@ -5311,3 +5316,812 @@ function renderFileMap(order) {
 }
 
 function initDeals2() {}
+
+
+
+/* ============================================================
+   هسته کارپلاک — بانک خودرو، نرخ‌ها و فرمول‌های فایل اکسل
+   ============================================================ */
+const K_RATES = 'karplak.rates';
+const K_CARS = 'karplak.cars';
+const K_SELLER_REQ = 'karplak.sellerreq';
+const K_NOTIFY = 'karplak.notify';
+
+const REGULATION = {
+  date: '۲۲ آذر ۱۴۰۵',
+  text: 'واردات به مناطق آزاد متوقف اعلام شده و ثبت سفارش برای ایرانیان خارج متوقف است. این برآورد، مجوز واردات نیست و باید با آخرین بخشنامه دوباره تأیید شود.'
+};
+
+const EXCEL_RATES = [
+  { key: 'petrol1500', label: 'بنزینی تا ۱۵۰۰ سی‌سی', value: 0.2, basis: 'ارزش گمرکی', source: 'مهر، حدود مرداد ۱۴۰۵ (mehrnews.com/news/6893235)؛ دوباره تأیید شود' },
+  { key: 'petrol2000', label: 'بنزینی ۱۵۰۱ تا ۲۰۰۰', value: 0.4, basis: 'ارزش گمرکی', source: 'مهر، حدود مرداد ۱۴۰۵؛ دوباره تأیید شود' },
+  { key: 'petrol2500', label: 'بنزینی ۲۰۰۱ تا ۲۵۰۰', value: 1.3, basis: 'ارزش گمرکی', source: 'مهر، حدود مرداد ۱۴۰۵؛ دوباره تأیید شود' },
+  { key: 'petrol3000', label: 'بنزینی ۲۵۰۱ تا ۳۰۰۰', value: 1.45, basis: 'ارزش گمرکی', source: 'مهر، حدود مرداد ۱۴۰۵؛ دوباره تأیید شود' },
+  { key: 'petrolOver', label: 'بنزینی بالای ۳۰۰۰', value: 1.65, basis: 'ارزش گمرکی', source: 'مهر، حدود مرداد ۱۴۰۵؛ دوباره تأیید شود' },
+  { key: 'hybrid', label: 'هیبرید', value: 0.15, basis: 'ارزش گمرکی', source: 'مهر، حدود مرداد ۱۴۰۵؛ دوباره تأیید شود' },
+  { key: 'electric', label: 'تمام‌برقی', value: 0.04, basis: 'ارزش گمرکی', source: 'مهر، حدود مرداد ۱۴۰۵؛ دوباره تأیید شود' },
+  { key: 'floor', label: 'کف بنزینی و هیبرید (سرزمین اصلی)', value: 1, basis: 'ارزش گمرکی', source: 'مصوبه سران قوا، حدود آبان ۱۴۰۵؛ متن رسمی کنترل شود' },
+  { key: 'vat', label: 'ارزش افزوده', value: 0.1, basis: 'ارزش گمرکی + حقوق ورودی', source: 'مهر، حدود مرداد ۱۴۰۵؛ دوباره تأیید شود' },
+  { key: 'crescent', label: 'هلال احمر', value: 0.01, basis: 'حقوق ورودی', source: 'مهر، حدود مرداد ۱۴۰۵؛ دوباره تأیید شود' },
+  { key: 'waste', label: 'پسماند', value: 0.0005, basis: 'ارزش گمرکی', source: 'مهر، حدود مرداد ۱۴۰۵؛ دوباره تأیید شود' },
+  { key: 'levy', label: 'عوارض واردات بنزینی/هیبرید', value: 0.1, basis: 'ارزش گمرکی (فرض)', source: 'مبنا در خبر روشن نیست؛ استعلام شود' },
+  { key: 'levy5', label: 'عوارض ۵٪', value: 0.05, basis: 'FOB', source: 'عنوان دقیق در خبر ناقص بود؛ استعلام شود' },
+  { key: 'standard', label: 'استاندارد', value: 0.008, basis: 'CIF', source: 'مهر، حدود مرداد ۱۴۰۵؛ دوباره تأیید شود' },
+  { key: 'scrap', label: 'اسقاط', value: 0.015, basis: 'ارزش خودرو (فرض: گمرکی)', source: 'مهر، حدود مرداد ۱۴۰۵؛ دوباره تأیید شود' },
+  { key: 'registration', label: 'شماره‌گذاری', value: 0.1, basis: 'ارزش گمرکی', source: 'مهر، حدود مرداد ۱۴۰۵؛ دوباره تأیید شود' },
+  { key: 'transfer', label: 'مالیات نقل‌وانتقال', value: 0.03, basis: 'ارزش گمرکی', source: 'مهر، حدود مرداد ۱۴۰۵؛ دوباره تأیید شود' }
+];
+
+const EXCEL_CARS = [
+  { no: 1, brand: 'Toyota', model: 'Land Cruiser 300 3.5T', year: '2027', fuel: 'بنزینی', cc: 3445, fob: 71000, source: 'عدد نمونه سایت کارپلاک؛ تأیید نشده', license: 'نیازمند استعلام' },
+  { no: 2, brand: 'Toyota', model: 'Land Cruiser Prado 2.4T', fuel: 'بنزینی', cc: 2393 },
+  { no: 3, brand: 'Toyota', model: 'RAV4 2.5 Hybrid', fuel: 'هیبرید', cc: 2487 },
+  { no: 4, brand: 'Toyota', model: 'Corolla 1.6', fuel: 'بنزینی', cc: 1598 },
+  { no: 5, brand: 'Toyota', model: 'Camry 2.5 Hybrid', fuel: 'هیبرید', cc: 2487 },
+  { no: 6, brand: 'Toyota', model: 'Yaris 1.5', fuel: 'بنزینی', cc: 1496 },
+  { no: 7, brand: 'Toyota', model: 'Corolla Cross 1.8 Hybrid', fuel: 'هیبرید', cc: 1798 },
+  { no: 8, brand: 'Lexus', model: 'LX600', fuel: 'بنزینی', cc: 3445 },
+  { no: 9, brand: 'Lexus', model: 'NX350h', fuel: 'هیبرید', cc: 2487 },
+  { no: 10, brand: 'Nissan', model: 'Patrol 4.0', fuel: 'بنزینی', cc: 3954 },
+  { no: 11, brand: 'Nissan', model: 'Sunny 1.6', fuel: 'بنزینی', cc: 1598 },
+  { no: 12, brand: 'Nissan', model: 'X-Trail 2.5', fuel: 'بنزینی', cc: 2488 },
+  { no: 13, brand: 'Hyundai', model: 'Elantra 1.6', fuel: 'بنزینی', cc: 1598 },
+  { no: 14, brand: 'Hyundai', model: 'Tucson 1.6T', fuel: 'بنزینی', cc: 1598 },
+  { no: 15, brand: 'Hyundai', model: 'Santa Fe 2.5T', fuel: 'بنزینی', cc: 2497 },
+  { no: 16, brand: 'Hyundai', model: 'Accent 1.5', fuel: 'بنزینی', cc: 1497 },
+  { no: 17, brand: 'Kia', model: 'Sportage 1.6T', fuel: 'بنزینی', cc: 1598 },
+  { no: 18, brand: 'Kia', model: 'Cerato 1.6', fuel: 'بنزینی', cc: 1591 },
+  { no: 19, brand: 'Kia', model: 'Seltos 1.5', fuel: 'بنزینی', cc: 1497 },
+  { no: 20, brand: 'Honda', model: 'CR-V 1.5T', fuel: 'بنزینی', cc: 1498 },
+  { no: 21, brand: 'Honda', model: 'Civic 1.5T', fuel: 'بنزینی', cc: 1498 },
+  { no: 22, brand: 'Mazda', model: 'Mazda3 1.5', fuel: 'بنزینی', cc: 1496 },
+  { no: 23, brand: 'Mitsubishi', model: 'Outlander 2.5', fuel: 'بنزینی', cc: 2488 },
+  { no: 24, brand: 'Suzuki', model: 'Swift 1.2', fuel: 'بنزینی', cc: 1197 },
+  { no: 25, brand: 'Mercedes-Benz', model: 'C200', fuel: 'بنزینی', cc: 1496 },
+  { no: 26, brand: 'BMW', model: 'X3 2.0', fuel: 'بنزینی', cc: 1998 },
+  { no: 27, brand: 'BYD', model: 'Atto 3', fuel: 'برقی', cc: 0 },
+  { no: 28, brand: 'BYD', model: 'Seal', fuel: 'برقی', cc: 0 },
+  { no: 29, brand: 'MG', model: 'MG5 1.5', fuel: 'بنزینی', cc: 1498 },
+  { no: 30, brand: 'Volkswagen', model: 'T-Roc 1.4T', fuel: 'بنزینی', cc: 1395 }
+].map((c) => ({
+  year: c.year || '',
+  fob: c.fob == null ? null : c.fob,
+  source: c.source || 'خالی در فایل؛ نیازمند استعلام',
+  license: c.license || 'نیازمند استعلام',
+  country: '',
+  id: 'x' + c.no,
+  ...c
+}));
+
+const OTHER_COSTS = [
+  { key: 'municipal', label: 'عوارض شهرداری' },
+  { key: 'rial', label: 'عوارض ریالی هر دستگاه' },
+  { key: 'port', label: 'ترخیص، انبارداری و خدمات بندری' },
+  { key: 'fee', label: 'کارمزد و سایر' },
+  { key: 'fx', label: 'انتقال ارز' }
+];
+
+const STEPS = [
+  { title: 'انتخاب و خرید خودرو', who: 'خریدار و فروشنده', days: '۱ تا ۲ هفته', docs: ['پیش‌فاکتور', 'مشخصات کامل خودرو', 'گزارش بازرسی'] },
+  { title: 'قرارداد و پرداخت', who: 'خریدار، فروشنده و بانک مجاز', days: '۲ تا ۵ روز', docs: ['قرارداد', 'رسید پرداخت قانونی'] },
+  { title: 'صادرات در کشور مبدأ', who: 'صادرکننده یا نماینده او', days: '۳ تا ۱۰ روز', docs: ['گواهی صادرات', 'گواهی مبدأ', 'فسخ ثبت'] },
+  { title: 'حمل و بیمه', who: 'شرکت حمل و بیمه', days: '۷ تا ۳۵ روز', docs: ['بارنامه', 'بیمه‌نامه محموله'] },
+  { title: 'ورود به مرز یا بندر', who: 'بندر و گمرک ورودی', days: '۲ تا ۵ روز', docs: ['قبض انبار', 'اظهارنامه'] },
+  { title: 'گمرک و ترخیص', who: 'کارگزار گمرکی و واردکننده', days: '۵ تا ۱۵ روز', docs: ['ترخیصیه', 'ارزیابی ارزش گمرکی'] },
+  { title: 'استاندارد و تأییدیه', who: 'واردکننده و آزمایشگاه مجاز', days: '۳ تا ۱۰ روز', docs: ['تأییدیه استاندارد'] },
+  { title: 'شماره‌گذاری و تحویل', who: 'راهور و مسئول تحویل', days: '۳ تا ۱۰ روز', docs: ['اسناد راهور', 'صورتجلسه تحویل'] }
+];
+
+function coreRates() {
+  const saved = DB.get(K_RATES, {});
+  return EXCEL_RATES.map((r) => ({
+    ...r,
+    value: saved[r.key] == null ? r.value : Number(saved[r.key])
+  }));
+}
+
+function rateValue(key) {
+  const row = coreRates().find((r) => r.key === key);
+  return row ? row.value : 0;
+}
+
+function coreCars() {
+  const saved = DB.get(K_CARS, null);
+  return Array.isArray(saved) && saved.length ? saved : EXCEL_CARS;
+}
+
+function isMissing(v) {
+  return v == null || v === '' || Number.isNaN(Number(v));
+}
+
+function usd(v) {
+  return isMissing(v) ? 'نیازمند استعلام' : money(Number(v)) + ' دلار';
+}
+
+function dutyRateFor(car) {
+  if (!car) return null;
+  const fuel = car.fuel || '';
+  const cc = Number(car.cc) || 0;
+  if (fuel === 'برقی') return rateValue('electric');
+  if (fuel === 'هیبرید') return Math.max(rateValue('hybrid'), rateValue('floor'));
+  if (fuel === 'بنزینی') {
+    const bracket = cc <= 1500 ? rateValue('petrol1500')
+      : cc <= 2000 ? rateValue('petrol2000')
+        : cc <= 2500 ? rateValue('petrol2500')
+          : cc <= 3000 ? rateValue('petrol3000')
+            : rateValue('petrolOver');
+    return Math.max(bracket, rateValue('floor'));
+  }
+  return null;
+}
+
+function renderCarsPage() {
+  const box = $('#cResults');
+  if (!box) return;
+
+  const cars = coreCars();
+  const brandSel = $('#cBrand');
+  const yearSel = $('#cYear');
+  const fuelSel = $('#cFuel');
+
+  if (brandSel && brandSel.options.length <= 1) {
+    const brands = [];
+    const years = [];
+    const fuels = [];
+    cars.forEach((c) => {
+      if (brands.indexOf(c.brand) < 0) brands.push(c.brand);
+      if (c.year && years.indexOf(c.year) < 0) years.push(c.year);
+      if (fuels.indexOf(c.fuel) < 0) fuels.push(c.fuel);
+    });
+    setOptions(brandSel, brands, 'همه برندها', '');
+    setOptions(yearSel, years.sort(), 'همه سال‌ها', '');
+    setOptions(fuelSel, fuels, 'همه سوخت‌ها', '');
+  }
+
+  const q = normText($('#cSearch') ? $('#cSearch').value : '');
+  const budget = num($('#cBudget') ? $('#cBudget').value : 0);
+  const fx = Number(DB.get('karplak.fx', 0)) || 0;
+
+  const list = cars.filter((c) => {
+    const hay = normText(c.brand + ' ' + c.model);
+    if (q && hay.indexOf(q) < 0) return false;
+    if (brandSel && brandSel.value && c.brand !== brandSel.value) return false;
+    if (yearSel && yearSel.value && c.year !== yearSel.value) return false;
+    if (fuelSel && fuelSel.value && c.fuel !== fuelSel.value) return false;
+    if (budget > 0) {
+      if (isMissing(c.fob) || !fx) return false;
+      if (Number(c.fob) * fx > budget) return false;
+    }
+    return true;
+  });
+
+  const count = $('#cCount');
+  if (count) {
+    count.textContent = fa(list.length) + ' خودرو · ' + (budget > 0 ? (fx ? 'پیشنهاد بر پایه FOB بدون حمل و ترخیص' : 'برای پیشنهاد بودجه، نرخ دلار را در «محاسبه هزینه» بگذار') : 'قیمت‌های خالی نیازمند استعلام‌اند');
+  }
+
+  box.innerHTML = list.length ? list.map((c) => {
+    const duty = dutyRateFor(c);
+    const picked = compareIds().indexOf(c.id) >= 0;
+    return `
+      <article class="gcard">
+        <div class="gcard-body">
+          <div class="car-head">
+            <h3 dir="ltr">${esc(c.brand)} ${esc(c.model)}</h3>
+            <span class="tag">${c.year ? esc(fa(c.year)) : 'سال: نیازمند استعلام'}</span>
+          </div>
+          <p class="car-line">${esc(c.fuel)} · ${Number(c.cc) ? fa(c.cc) + ' سی‌سی' : 'بدون حجم موتور'} · مجوز: ${esc(c.license)}</p>
+          <dl class="car-meta">
+            <div><dt>FOB</dt><dd>${usd(c.fob)}</dd></div>
+            <div><dt>حقوق ورودی</dt><dd>${duty == null ? 'نیازمند استعلام' : fa(Math.round(duty * 100)) + '٪'}</dd></div>
+            <div><dt>منبع قیمت</dt><dd>${esc(c.source)}</dd></div>
+          </dl>
+          <div class="member-actions">
+            <button type="button" class="mini-btn mini-btn--gold" data-cost-car="${esc(c.id)}">محاسبه هزینه</button>
+            <label class="check compare-check"><input type="checkbox" data-compare="${esc(c.id)}"${picked ? ' checked' : ''}><span>مقایسه</span></label>
+          </div>
+        </div>
+      </article>`;
+  }).join('') : '<p class="empty-state">خودرویی با این فیلتر پیدا نشد.</p>';
+}
+
+function compareIds() {
+  return DB.get('karplak.compare', []);
+}
+
+function renderCompare() {
+  const box = $('#compareBox');
+  if (!box) return;
+
+  const ids = compareIds().slice(0, 3);
+  const cars = ids.map((id) => coreCars().find((c) => c.id === id)).filter(Boolean);
+
+  if (!cars.length) {
+    box.hidden = true;
+    return;
+  }
+
+  box.hidden = false;
+  const head = $('#compareHead');
+  const body = $('#compareBody');
+  if (!head || !body) return;
+
+  head.innerHTML = `<tr><th>ویژگی</th>${cars.map((c) => `<th dir="ltr">${esc(c.brand)} ${esc(c.model)}</th>`).join('')}</tr>`;
+  body.innerHTML = [
+    ['سال ساخت', (c) => (c.year ? fa(c.year) : 'نیازمند استعلام')],
+    ['سوخت', (c) => esc(c.fuel)],
+    ['حجم موتور', (c) => (Number(c.cc) ? fa(c.cc) : '—')],
+    ['FOB', (c) => usd(c.fob)],
+    ['حقوق ورودی', (c) => (dutyRateFor(c) == null ? 'نیازمند استعلام' : fa(Math.round(dutyRateFor(c) * 100)) + '٪')],
+    ['وضعیت مجوز', (c) => esc(c.license)]
+  ].map(([label, fn]) => `<tr><td>${esc(label)}</td>${cars.map((c) => `<td>${fn(c)}</td>`).join('')}</tr>`).join('');
+}
+
+function renderSteps() {
+  const box = $('#stepsList');
+  if (box) {
+    box.innerHTML = STEPS.map((s, i) => `
+      <div class="deal-card">
+        <div class="car-head">
+          <h3>${fa(i + 1)}. ${esc(s.title)}</h3>
+          <span class="tag">${esc(s.days)}</span>
+        </div>
+        <p class="car-line">مسئول اجرا: ${esc(s.who)}</p>
+        <ul class="bullet-list">${s.docs.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>
+      </div>`).join('');
+  }
+
+  const track = $('#trackSteps');
+  if (track) {
+    track.innerHTML = STEPS.map((s, i) => `
+      <div class="mini-row">
+        <span><strong>${fa(i + 1)}. ${esc(s.title)}</strong><br><small>مسئول: ${esc(s.who)}</small></span>
+        <small class="muted">${esc(s.days)}</small>
+      </div>`).join('');
+  }
+}
+
+function renderRegulation() {
+  const bar = $('#regulationBar');
+  if (bar) {
+    bar.innerHTML = `وضعیت مقررات (${esc(REGULATION.date)}): ${esc(REGULATION.text)}`;
+  }
+}
+
+function renderRatesGrid() {
+  const box = $('#ratesGrid');
+  if (!box) return;
+
+  box.innerHTML = coreRates().map((r) => `
+    <div class="field">
+      <label for="rate-${esc(r.key)}">${esc(r.label)} — ${esc(r.basis)}</label>
+      <input class="input" id="rate-${esc(r.key)}" data-rate="${esc(r.key)}" type="text" inputmode="decimal" value="${r.value}">
+      <small class="hint">${esc(r.source)}</small>
+    </div>`).join('');
+}
+
+function costSelectedCar() {
+  const brand = fieldValue('costBrand');
+  const model = fieldValue('costModel');
+  const year = fieldValue('costYear');
+  return coreCars().find((c) => c.brand === brand && c.model === model && (!year || c.year === year)) || null;
+}
+
+function fillCostSelects() {
+  const brandSel = $('#costBrand');
+  if (!brandSel) return;
+
+  const cars = coreCars();
+  const brands = [];
+  cars.forEach((c) => { if (brands.indexOf(c.brand) < 0) brands.push(c.brand); });
+
+  setOptions(brandSel, brands, 'انتخاب برند…', brandSel.value || 'Toyota');
+
+  const models = [];
+  cars.filter((c) => c.brand === (brandSel.value || 'Toyota')).forEach((c) => {
+    if (models.indexOf(c.model) < 0) models.push(c.model);
+  });
+  setOptions($('#costModel'), models, 'انتخاب مدل…', $('#costModel') ? $('#costModel').value : '');
+
+  const car = costSelectedCar();
+  const yearSel = $('#costYear');
+  if (yearSel) {
+    if (!car || !car.year) {
+      yearSel.innerHTML = '<option value="">نیازمند استعلام</option>';
+    } else {
+      yearSel.innerHTML = `<option>${esc(car.year)}</option>`;
+    }
+  }
+}
+
+function renderCostCar() {
+  const box = $('#costCar');
+  if (!box) return;
+
+  const car = costSelectedCar();
+  if (!car) {
+    box.innerHTML = '<p class="hint">خودرو را انتخاب کنید.</p>';
+    return;
+  }
+
+  const duty = dutyRateFor(car);
+  box.innerHTML = `
+    <dl class="spec-list spec-list--light">
+      <div><dt>خودرو</dt><dd dir="ltr">${esc(car.brand)} ${esc(car.model)}</dd></div>
+      <div><dt>سال ساخت</dt><dd>${car.year ? esc(fa(car.year)) : 'نیازمند استعلام'}</dd></div>
+      <div><dt>سوخت</dt><dd>${esc(car.fuel)}</dd></div>
+      <div><dt>حجم موتور</dt><dd>${Number(car.cc) ? fa(car.cc) + ' سی‌سی' : '—'}</dd></div>
+      <div><dt>FOB فایل</dt><dd>${usd(car.fob)}</dd></div>
+      <div><dt>حقوق ورودی</dt><dd>${duty == null ? 'نیازمند استعلام' : fa(Math.round(duty * 100)) + '٪'}</dd></div>
+      <div><dt>وضعیت مجوز</dt><dd>${esc(car.license)}</dd></div>
+      <div><dt>منبع قیمت</dt><dd>${esc(car.source)}</dd></div>
+    </dl>`;
+
+  if (isMissing(car.fob) && $('#costFob') && !$('#costFob').value) {
+    $('#costFob').value = '';
+    $('#costFob').placeholder = 'FOB در فایل خالی است؛ از فاکتور وارد کن';
+  } else if (!isMissing(car.fob) && $('#costFob') && !$('#costFob').value) {
+    $('#costFob').value = String(car.fob);
+  }
+
+  if ($('#costDuty')) {
+    $('#costDuty').value = duty == null ? '' : String(duty * 100);
+  }
+
+  renderOtherGrid();
+}
+
+function renderOtherGrid() {
+  const box = $('#otherGrid');
+  if (!box) return;
+
+  const saved = DB.get('karplak.others', {});
+  box.innerHTML = OTHER_COSTS.map((o) => `
+    <div class="field">
+      <label for="other-${esc(o.key)}">${esc(o.label)}</label>
+      <div class="input-group">
+        <input class="input" id="other-${esc(o.key)}" data-other="${esc(o.key)}" type="text" inputmode="numeric" value="${esc(saved[o.key] && saved[o.key].amount != null ? saved[o.key].amount : '')}" placeholder="خالی = نیازمند استعلام">
+        <select class="input input--slim" data-other-cur="${esc(o.key)}">
+          <option value="toman"${!saved[o.key] || saved[o.key].cur !== 'usd' ? ' selected' : ''}>تومان</option>
+          <option value="usd"${saved[o.key] && saved[o.key].cur === 'usd' ? ' selected' : ''}>دلار</option>
+        </select>
+      </div>
+    </div>`).join('');
+}
+
+function otherValues() {
+  const out = {};
+  OTHER_COSTS.forEach((o) => {
+    const amount = num($('[data-other="' + o.key + '"]') ? $('[data-other="' + o.key + '"]').value : '');
+    const cur = $('[data-other-cur="' + o.key + '"]') ? $('[data-other-cur="' + o.key + '"]').value : 'toman';
+    out[o.key] = { amount, cur };
+  });
+  return out;
+}
+
+function calcCost() {
+  const out = $('#costOut');
+  const car = costSelectedCar();
+  if (!out) return;
+  if (!car) {
+    out.innerHTML = '<p class="hint">اول خودرو را انتخاب کنید.</p>';
+    return;
+  }
+
+  const dutyRate = dutyRateFor(car);
+  const fob = num($('#costFob') ? $('#costFob').value : '');
+  const freight = num($('#costFreight') ? $('#costFreight').value : '');
+  const insurance = num($('#costInsurance') ? $('#costInsurance').value : '');
+  const customsValue = num($('#costCustomsValue') ? $('#costCustomsValue').value : '');
+  const fx = num($('#costRate') ? $('#costRate').value : '');
+  const others = otherValues();
+
+  const hasFob = fob > 0;
+  const hasBase = freight > 0 && insurance > 0;
+  const othersMissing = OTHER_COSTS.some((o) => !(others[o.key].amount > 0));
+
+  const cif = fob + freight + insurance;
+  const basis = customsValue > 0 ? customsValue : cif;
+
+  const duty = dutyRate == null ? null : basis * dutyRate;
+  const vat = duty == null ? null : (basis + duty) * rateValue('vat');
+  const crescent = duty == null ? null : duty * rateValue('crescent');
+  const waste = basis * rateValue('waste');
+  const levy = (car.fuel === 'برقی' || duty == null) ? 0 : basis * rateValue('levy');
+  const levy5 = fob * rateValue('levy5');
+  const standard = cif * rateValue('standard');
+  const scrap = basis * rateValue('scrap');
+  const registration = basis * rateValue('registration');
+  const transfer = basis * rateValue('transfer');
+
+  const usdRows = [
+    ['قیمت FOB', hasFob ? fob : null, 'B6'],
+    ['حمل', freight > 0 ? freight : null, 'B7'],
+    ['بیمه', insurance > 0 ? insurance : null, 'B8'],
+    ['CIF (FOB + حمل + بیمه)', hasFob && hasBase ? cif : null, 'B9'],
+    ['مبنای محاسبه', hasFob ? basis : null, 'B11'],
+    ['حقوق ورودی', duty, 'B14'],
+    ['ارزش افزوده', vat, 'B15'],
+    ['هلال احمر', crescent, 'B16'],
+    ['پسماند', hasFob ? waste : null, 'B17'],
+    ['عوارض واردات بنزینی/هیبرید', hasFob ? levy : null, 'B18'],
+    ['عوارض ۵٪', hasFob ? levy5 : null, 'B19'],
+    ['استاندارد', hasFob ? standard : null, 'B20'],
+    ['اسقاط', hasFob ? scrap : null, 'B21'],
+    ['شماره‌گذاری', hasFob ? registration : null, 'B22'],
+    ['مالیات نقل‌وانتقال', hasFob ? transfer : null, 'B23']
+  ];
+
+  const otherRows = OTHER_COSTS.map((o) => [o.label, others[o.key], '']);
+  const totalUsd = usdRows.slice(3).reduce((sum, row) => sum + (row[1] || 0), 0);
+  const othersUsd = OTHER_COSTS.reduce((sum, o) => sum + (others[o.key].cur === 'usd' ? others[o.key].amount : 0), 0);
+  const othersToman = OTHER_COSTS.reduce((sum, o) => sum + (others[o.key].cur === 'toman' ? others[o.key].amount : 0), 0);
+
+  const totalToman = (totalUsd + othersUsd) * fx + othersToman;
+  const status = !hasFob ? 'قیمت FOB وارد نشده'
+    : (!hasBase || dutyRate == null || !(fx > 0) || othersMissing) ? 'ناقص: بعضی هزینه‌ها خالی است'
+      : 'همه خانه‌ها پر شده';
+
+  const row = (label, value, ref) => `
+    <tr>
+      <td>${esc(label)}</td>
+      <td>${isMissing(value) ? '<span class="need">نیازمند استعلام</span>' : money(value) + ' دلار'}</td>
+      <td>${isMissing(value) || !(fx > 0) ? '—' : money(value * fx) + ' تومان'}</td>
+      <td class="muted">${esc(ref)}</td>
+    </tr>`;
+
+  out.innerHTML = `
+    <div class="quote-sum">
+      <span>جمع کل برآورد (تومان)</span>
+      <strong>${status === 'همه خانه‌ها پر شده' ? money(totalToman) + ' تومان' : 'ناقص'}</strong>
+      <small>${status === 'همه خانه‌ها پر شده' ? 'حدود ' + money(totalToman * 0.9) + ' تا ' + money(totalToman * 1.1) + ' تومان (±۱۰٪)' : esc(status)}</small>
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>قلم</th><th>دلار</th><th>تومان</th><th>سلول</th></tr></thead>
+        <tbody>
+          ${usdRows.map(([label, value, ref]) => row(label, value, ref)).join('')}
+          ${otherRows.map(([label, values]) => `
+            <tr>
+              <td>${esc(label)}</td>
+              <td>${values.cur === 'usd' && values.amount > 0 ? money(values.amount) + ' دلار' : '—'}</td>
+              <td>${values.cur === 'toman' && values.amount > 0 ? money(values.amount) + ' تومان' : '<span class="need">نیازمند استعلام</span>'}</td>
+              <td class="muted">C24:C28</td>
+            </tr>`).join('')}
+          <tr>
+            <td>جمع کل (دلار)</td>
+            <td>${(totalUsd + othersUsd) > 0 ? money(totalUsd + othersUsd) + ' دلار' : '<span class="need">نیازمند استعلام</span>'}</td>
+            <td>${fx > 0 ? money(totalToman) + ' تومان' : '—'}</td>
+            <td class="muted">B31 · B32</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">وضعیت: ${esc(status)} · نرخ دلار: ${fx > 0 ? money(fx) : 'نیازمند استعلام'} · دامنه خطا ±۱۰٪ (B35). برآورد است، قیمت قطعی و مجوز واردات نیست.</p>`;
+}
+
+function initCore() {
+  renderRegulation();
+  renderRatesGrid();
+  renderOtherGrid();
+  fillCostSelects();
+  renderCostCar();
+  renderCarsPage();
+  renderCompare();
+  renderSteps();
+  renderSellerRequests();
+  renderNotify();
+
+  const brandSel = $('#costBrand');
+  if (brandSel) {
+    brandSel.addEventListener('change', () => {
+      if ($('#costModel')) $('#costModel').value = '';
+      fillCostSelects();
+      renderCostCar();
+    });
+  }
+
+  const modelSel = $('#costModel');
+  if (modelSel) {
+    modelSel.addEventListener('change', () => {
+      fillCostSelects();
+      renderCostCar();
+    });
+  }
+
+  ['#cSearch', '#cBudget'].forEach((sel) => {
+    const el = $(sel);
+    if (el) el.addEventListener('input', renderCarsPage);
+  });
+
+  ['#cBrand', '#cYear', '#cFuel'].forEach((sel) => {
+    const el = $(sel);
+    if (el) el.addEventListener('change', renderCarsPage);
+  });
+
+  if ($('#cClear')) {
+    $('#cClear').addEventListener('click', () => {
+      ['#cSearch', '#cBudget', '#cBrand', '#cYear', '#cFuel'].forEach((sel) => {
+        const el = $(sel);
+        if (el) el.value = '';
+      });
+      renderCarsPage();
+    });
+  }
+
+  if ($('#cCompareBtn')) {
+    $('#cCompareBtn').addEventListener('click', () => {
+      renderCompare();
+      const box = $('#compareBox');
+      if (box && !box.hidden) {
+        const y = box.getBoundingClientRect().top + window.scrollY - 90;
+        window.scrollTo({ top: Math.max(y, 0), behavior: 'smooth' });
+      }
+      toast('مقایسه به‌روز شد', 'ok');
+    });
+  }
+
+  if ($('#cBudgetBtn')) {
+    $('#cBudgetBtn').addEventListener('click', () => {
+      renderCarsPage();
+      toast('پیشنهاد بر پایه بودجه و FOB است، بدون حمل و ترخیص', 'ok');
+    });
+  }
+
+  const carsBox = $('#cResults');
+  if (carsBox) {
+    carsBox.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-cost-car]');
+      if (btn) {
+        const car = coreCars().find((c) => c.id === btn.dataset.costCar);
+        if (!car) return;
+        location.hash = '#/cost';
+        window.setTimeout(() => {
+          if ($('#costBrand')) $('#costBrand').value = car.brand;
+          fillCostSelects();
+          if ($('#costModel')) $('#costModel').value = car.model;
+          fillCostSelects();
+          if (car.fob != null && $('#costFob')) $('#costFob').value = String(car.fob);
+          renderCostCar();
+        }, 60);
+      }
+
+      const cmp = e.target.closest('[data-compare]');
+      if (cmp) {
+        const ids = compareIds();
+        const index = ids.indexOf(cmp.dataset.compare);
+        if (index >= 0) ids.splice(index, 1);
+        else {
+          if (ids.length >= 3) {
+            toast('حداکثر سه خودرو برای مقایسه', 'err');
+            renderCarsPage();
+            return;
+          }
+          ids.push(cmp.dataset.compare);
+        }
+        DB.set('karplak.compare', ids);
+        renderCarsPage();
+        renderCompare();
+      }
+    });
+  }
+
+  if ($('#costCalc')) $('#costCalc').addEventListener('click', calcCost);
+  if ($('#costPrint')) $('#costPrint').addEventListener('click', () => window.print());
+
+  if ($('#costCsv')) {
+    $('#costCsv').addEventListener('click', () => {
+      const out = $('#costOut');
+      if (!out || !out.querySelector('table')) {
+        toast('اول برآورد را محاسبه کنید', 'err');
+        return;
+      }
+      const lines = [];
+      out.querySelectorAll('tr').forEach((tr) => {
+        const cells = [...tr.querySelectorAll('th,td')].map((c) => csvEscape(c.textContent.trim()));
+        if (cells.length) lines.push(cells.join(','));
+      });
+      const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'karplak-estimate.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('خروجی برآورد آماده شد', 'ok');
+    });
+  }
+
+  const ratesBox = $('#ratesGrid');
+  if (ratesBox) {
+    ratesBox.addEventListener('input', (e) => {
+      const key = e.target.dataset ? e.target.dataset.rate : '';
+      if (!key) return;
+      const saved = DB.get(K_RATES, {});
+      saved[key] = num(e.target.value);
+      DB.set(K_RATES, saved);
+      renderCostCar();
+    });
+  }
+
+  if ($('#ratesReset')) {
+    $('#ratesReset').addEventListener('click', () => {
+      DB.del(K_RATES);
+      renderRatesGrid();
+      renderCostCar();
+      toast('نرخ‌های فایل دوباره بارگذاری شد', 'ok');
+    });
+  }
+
+  if ($('#ratesUpload')) {
+    $('#ratesUpload').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const rows = String(reader.result || '').split(/\r?\n/).filter(Boolean);
+        const saved = DB.get(K_RATES, {});
+        let count = 0;
+
+        rows.forEach((line) => {
+          const parts = line.split(',').map((p) => p.trim());
+          if (parts.length < 2) return;
+          const key = parts[0];
+          const value = num(parts[1]);
+          if (!key || !(value >= 0)) return;
+          const match = EXCEL_RATES.find((r) => r.key === key || r.label === key);
+          if (!match) return;
+          saved[match.key] = value;
+          count += 1;
+        });
+
+        DB.set(K_RATES, saved);
+        renderRatesGrid();
+        renderCostCar();
+        toast(count ? fa(count) + ' نرخ به‌روز شد' : 'کلید نرخی پیدا نشد', count ? 'ok' : 'err');
+      };
+      reader.readAsText(file, 'utf-8');
+    });
+  }
+
+  const otherBox = $('#otherGrid');
+  if (otherBox) {
+    otherBox.addEventListener('input', saveOthers);
+    otherBox.addEventListener('change', saveOthers);
+  }
+
+  const fxInput = $('#costRate');
+  if (fxInput) {
+    fxInput.addEventListener('input', () => {
+      DB.set('karplak.fx', num(fxInput.value));
+    });
+  }
+
+  if ($('#sellerForm')) $('#sellerForm').addEventListener('submit', onSellerSubmit);
+  if ($('#notifyForm')) $('#notifyForm').addEventListener('submit', onNotify);
+
+  const panel = $('#view-sellers');
+  if (panel) {
+    panel.addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-panel-lang]');
+      if (!chip) return;
+      setPanelLang(chip.dataset.panelLang);
+    });
+  }
+}
+
+function saveOthers() {
+  const saved = {};
+  OTHER_COSTS.forEach((o) => {
+    const amountInput = $('[data-other="' + o.key + '"]');
+    const curInput = $('[data-other-cur="' + o.key + '"]');
+    saved[o.key] = {
+      amount: amountInput && amountInput.value !== '' ? num(amountInput.value) : null,
+      cur: curInput ? curInput.value : 'toman'
+    };
+  });
+  DB.set('karplak.others', saved);
+}
+
+function renderSellerRequests() {
+  const box = $('#sellerRequests');
+  if (!box) return;
+
+  const all = DB.get(K_SELLER_REQ, []);
+  box.innerHTML = all.length
+    ? all.map((r) => `
+      <div class="mini-row">
+        <span><strong dir="ltr">${esc(r.brand)} ${esc(r.model)}</strong><br><small>${esc(r.fuel || '—')} · ${esc(r.price ? r.price + ' ' + r.currency : 'قیمت: نیازمند استعلام')} · مجوز: ${esc(r.license || 'ثبت نشده')}</small></span>
+        <small class="muted">${esc(r.status)}</small>
+      </div>`).join('')
+    : '<p class="hint">هنوز خودرویی ثبت نشده است.</p>';
+}
+
+function onSellerSubmit(e) {
+  e.preventDefault();
+
+  const brand = fieldValue('sBrand');
+  const model = fieldValue('sModel');
+  if (!brand || !model) {
+    toast('برند و مدل را وارد کنید', 'err');
+    return;
+  }
+  if ($('#sConfirm') && !$('#sConfirm').checked) {
+    toast('تأیید صحّت اطلاعات لازم است', 'err');
+    return;
+  }
+
+  const all = DB.get(K_SELLER_REQ, []);
+  all.unshift({
+    id: 'sr-' + Date.now().toString(36),
+    at: new Date().toISOString(),
+    brand,
+    model,
+    year: fieldValue('sYear'),
+    country: fieldValue('sCountry'),
+    cc: fieldValue('sCc'),
+    fuel: fieldValue('sFuel'),
+    price: fieldValue('sPrice'),
+    currency: fieldValue('sCurrency'),
+    license: fieldValue('sLicense'),
+    photo: $('#sPhoto') && $('#sPhoto').files && $('#sPhoto').files[0] ? $('#sPhoto').files[0].name : '',
+    docs: fieldValue('sDocs'),
+    status: 'در انتظار تأیید مجوز'
+  });
+  DB.set(K_SELLER_REQ, all);
+
+  if (e.target.reset) e.target.reset();
+  renderSellerRequests();
+  const status = $('#sellerStatus');
+  if (status) status.textContent = 'ثبت شد؛ پروفایل فقط پس از تأیید مجوز نمایش داده می‌شود.';
+  toast('ثبت شد؛ در انتظار تأیید مجوز', 'ok');
+}
+
+const PANEL_TEXT = {
+  fa: { title: 'ثبت خودرو', note: 'مشخصات را دقیق وارد کنید؛ خانه خالی «نیازمند استعلام» می‌ماند.', submit: 'ثبت برای بررسی', confirm: 'صحّت اطلاعات را می‌پذیرم و می‌دانم مسئولیت قانونی این آگهی با من است.', reqs: 'درخواست‌های من' },
+  en: { title: 'List your vehicle', note: 'Fill what you know; empty fields stay “Quote required”.', submit: 'Submit for review', confirm: 'I confirm the details and take legal responsibility for this listing.', reqs: 'My submissions' },
+  ar: { title: 'أضف سيارتك', note: 'املأ ما تعرفه؛ الحقول الفارغة تبقى «يتطلب استعلام».', submit: 'إرسال للمراجعة', confirm: 'أؤكد صحة البيانات وأتحمل المسؤولية القانونية لهذا الإعلان.', reqs: 'طلباتي' }
+};
+
+function setPanelLang(lang) {
+  const t = PANEL_TEXT[lang] || PANEL_TEXT.fa;
+  DB.set('karplak.panelLang', lang);
+
+  if ($('#sellerFormTitle')) $('#sellerFormTitle').textContent = t.title;
+  if ($('#sellerFormNote')) $('#sellerFormNote').textContent = t.note;
+  if ($('#sellerSubmit')) $('#sellerSubmit').textContent = t.submit;
+  if ($('#sellerConfirmText')) $('#sellerConfirmText').textContent = t.confirm;
+
+  $$('[data-panel-lang]').forEach((chip) => {
+    chip.classList.toggle('is-active', chip.dataset.panelLang === lang);
+  });
+}
+
+function renderNotify() {
+  const box = $('#notifyList');
+  if (!box) return;
+
+  const all = DB.get(K_NOTIFY, []);
+  box.innerHTML = all.length
+    ? all.map((n) => `
+      <div class="mini-row">
+        <span>اطلاع‌رسانی برای <strong dir="ltr">${esc(n.contact)}</strong></span>
+        <small class="muted">${esc(n.status)} · ${faDate(n.at)}</small>
+      </div>`).join('')
+    : '<p class="hint">هنوز ثبت نشده است.</p>';
+}
+
+function onNotify(e) {
+  e.preventDefault();
+  const contact = fieldValue('notifyContact');
+  if (!contact) {
+    toast('شماره یا ایمیل را وارد کنید', 'err');
+    return;
+  }
+  const all = DB.get(K_NOTIFY, []);
+  all.unshift({ at: new Date().toISOString(), contact, status: 'آزمایشی؛ فقط در همین مرورگر' });
+  DB.set(K_NOTIFY, all);
+  if (e.target.reset) e.target.reset();
+  renderNotify();
+  toast('اطلاع‌رسانی آزمایشی ثبت شد', 'ok');
+}
