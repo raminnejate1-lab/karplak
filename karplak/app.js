@@ -4262,7 +4262,10 @@ function renderCarView() {
       </div>
       <div class="carhero-actions">
         <button type="button" class="btn btn-gold" data-buy="${esc(car.id)}">درخواست خرید و ایجاد پرونده</button>
-        <button type="button" class="mini-btn mini-btn--gold" data-offer="${esc(car.id)}">ثبت پیشنهاد قیمت</button>
+        <div class="offer-row">
+          <input class="input input--slim" id="offerPrice" type="text" inputmode="numeric" value="${car.price}" aria-label="پیشنهاد قیمت به دلار">
+          <button type="button" class="mini-btn mini-btn--gold" data-offer="${esc(car.id)}">ثبت پیشنهاد قیمت</button>
+        </div>
         <button type="button" class="mini-btn${fav ? ' mini-btn--gold' : ''}" data-fav="${esc(car.id)}">${fav ? 'در علاقه‌مندی‌ها' : 'ذخیره در علاقه‌مندی‌ها'}</button>
         <a class="mini-btn" href="#/quote">محاسبه هزینه تمام‌شده</a>
         <a class="mini-btn" href="#/services">درخواست کارشناسی</a>
@@ -4777,8 +4780,9 @@ function initGlobal() {
 
       const offer = e.target.closest('[data-offer]');
       if (offer) {
-        const order = createDeal(offer.dataset.offer, window.prompt('پیشنهاد قیمت خود را به دلار بنویسید', ''));
-        if (order) {
+        const input = $('#offerPrice');
+        const deal = createDeal(offer.dataset.offer, input ? num(input.value) : 0);
+        if (deal) {
           toast('پیشنهاد ثبت شد؛ معامله در «مدیریت معاملات» است', 'ok');
           location.hash = '#/deals';
         }
