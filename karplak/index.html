@@ -45,7 +45,10 @@
       <a href="#/track">پیگیری</a>
       <a href="#/file">پرونده خودرو</a>
       <a href="#/ai">آزمایشگاه AI</a>
+      <a href="#/countries">کشورها</a>
       <a href="#/dash">داشبورد</a>
+      <a href="#/reports">گزارش‌ها</a>
+      <a href="#/help">راهنما</a>
       <a href="#/marketing">معرفی و بازاریابی</a>
     </nav>
 
@@ -887,6 +890,113 @@
       </div>
       <div class="file-stats" id="dashKpis"></div>
       <div id="dashPanel"></div>
+    </div>
+  </section>
+
+  <!-- ==================== COUNTRIES ==================== -->
+  <section class="view" id="view-countries">
+    <div class="page-head">
+      <div class="wrap">
+        <span class="eyebrow">ماژول کشورهای مبدأ و هاب ایران</span>
+        <h1>هر کشور قواعد و مدارک خودش را دارد</h1>
+        <p>مدارک صادرات، تشریفات خروج، روش پرداخت و مرز ورودی ایران برای هر کشور؛ امکان فعالیت هر کشور مشروط به قوانین روز است.</p>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="origin-note">هیچ کشوری از پیش «مجاز» فرض نمی‌شود. مجاز بودن معامله، تحریم و مسیر پرداخت باید برای هر پرونده بررسی و با تاریخ ثبت شود.</div>
+      <div class="global-grid" id="countryModules"></div>
+
+      <section class="block">
+        <header class="block-head"><h2>IRAN DESTINATION HUB</h2><p>فرایندهای مقصد ایران در یک نگاه؛ هر مورد در پرونده دیجیتال همان خودرو ثبت می‌شود.</p></header>
+        <div class="global-grid" id="iranHub"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ==================== REPORTS ==================== -->
+  <section class="view" id="view-reports">
+    <div class="page-head">
+      <div class="wrap">
+        <span class="eyebrow">گزارش‌ها و تحلیل‌ها</span>
+        <h1>وضعیت پرونده‌ها در یک نگاه</h1>
+        <p>شمار پرونده‌ها بر پایه مرحله، کشور مبدأ و نوع پلاک؛ با خروجی CSV و فیلتر کد.</p>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="filter-row">
+        <input class="input" id="reportSearch" type="search" placeholder="جست‌وجوی کد رهگیری…">
+        <button type="button" class="mini-btn" id="reportCsv">خروجی CSV پرونده‌ها</button>
+        <button type="button" class="mini-btn" id="reportClear">پاک کردن همه پرونده‌ها</button>
+      </div>
+      <div class="file-stats" id="reportKpis"></div>
+      <div class="file-grid">
+        <section class="block">
+          <header class="block-head"><h2>پرونده‌ها بر پایه مرحله</h2><p>مراحل با بیشترین پرونده اول.</p></header>
+          <div class="mini-list" id="reportStages"></div>
+        </section>
+        <section class="block">
+          <header class="block-head"><h2>پرونده‌ها بر پایه کشور مبدأ</h2><p>مبدأ ثبت‌شده در فرم درخواست.</p></header>
+          <div class="mini-list" id="reportOrigins"></div>
+        </section>
+      </div>
+      <section class="block">
+        <header class="block-head"><h2>جدول پرونده‌ها</h2><p>کد، خودرو، مرحله و وضعیت مدارک.</p></header>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>کد</th><th>خودرو</th><th>مبدأ</th><th>مرحله</th><th>مدارک تأییدشده</th><th>پرونده</th></tr></thead>
+            <tbody id="reportTable"></tbody>
+          </table>
+        </div>
+        <p class="empty-state" id="reportEmpty" hidden>هنوز پرونده‌ای ثبت نشده است؛ از بازار جهانی یا فرم درخواست بسازید.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- ==================== HELP ==================== -->
+  <section class="view" id="view-help">
+    <div class="page-head">
+      <div class="wrap">
+        <span class="eyebrow">مرکز راهنما و پشتیبانی</span>
+        <h1>چطور کارپلاک کار می‌کند؟</h1>
+        <p>پاسخ پرسش‌های پرتکرار، راهنمای مسیرها و راه تماس؛ تیکت پشتیبانی هم در همین مرورگر ثبت می‌شود.</p>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="filter-row">
+        <input class="input" id="helpSearch" type="search" placeholder="جست‌وجو در پرسش‌ها: پلاک، ترخیص، هزینه…">
+      </div>
+      <div class="file-grid">
+        <section class="block">
+          <header class="block-head"><h2>پرسش‌های پرتکرار</h2><p>پاسخ کوتاه و صریح.</p></header>
+          <div class="faq" id="helpFaq"></div>
+        </section>
+        <section class="block">
+          <header class="block-head"><h2>مسیرهای سایت</h2><p>برای هر کار، صفحه درست.</p></header>
+          <div class="mini-list">
+            <div class="mini-row"><span>جست‌وجوی خودرو در بازار جهانی</span><a class="mini-btn" href="#/global">بازار جهانی</a></div>
+            <div class="mini-row"><span>تخمین قیمت تمام‌شده</span><a class="mini-btn" href="#/quote">استعلام قیمت</a></div>
+            <div class="mini-row"><span>ثبت درخواست شماره‌گذاری</span><a class="mini-btn" href="#/order">ثبت درخواست</a></div>
+            <div class="mini-row"><span>پرونده دیجیتال و مدارک</span><a class="mini-btn" href="#/file">پرونده خودرو</a></div>
+            <div class="mini-row"><span>کارشناس، حمل، بیمه و ترخیص</span><a class="mini-btn" href="#/services">بازار خدمات</a></div>
+            <div class="mini-row"><span>دستیارهای هوشمند</span><a class="mini-btn" href="#/ai">آزمایشگاه AI</a></div>
+            <div class="mini-row"><span>وضعیت اتصال سازمان‌ها</span><a class="mini-btn" href="#/gov">Sandbox</a></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="block">
+        <header class="block-head"><h2>تیکت پشتیبانی</h2><p>پیام شما در همین مرورگر ذخیره می‌شود؛ در نسخه نمایشی پاسخی ارسال نمی‌شود.</p></header>
+        <form id="helpTicketForm" class="grid grid--2" novalidate>
+          <div class="field"><label for="helpName">نام <em>*</em></label><input class="input" id="helpName" type="text"></div>
+          <div class="field"><label for="helpPhone">موبایل <em>*</em></label><input class="input" id="helpPhone" type="tel" inputmode="numeric" maxlength="11"></div>
+          <div class="field field--full"><label for="helpText">متن تیکت <em>*</em></label><textarea class="input" id="helpText" rows="3"></textarea></div>
+          <div class="field field--full"><button type="submit" class="btn btn-gold">ثبت تیکت</button></div>
+        </form>
+        <div class="mini-list" id="helpTickets"></div>
+      </section>
     </div>
   </section>
 

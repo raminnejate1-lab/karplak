@@ -3915,7 +3915,7 @@ function initMarket() {
 }
 
 /* ==================== مسیریابی ==================== */
-const ROUTES = ['home', 'global', 'car', 'quote', 'order', 'plates', 'market', 'services', 'route', 'track', 'file', 'ai', 'gov', 'dash', 'marketing', 'about', 'admin'];
+const ROUTES = ['home', 'global', 'car', 'quote', 'order', 'plates', 'market', 'services', 'route', 'track', 'file', 'ai', 'gov', 'countries', 'dash', 'reports', 'help', 'marketing', 'about', 'admin'];
 
 function navigate() {
   const raw = String(location.hash || '').replace(/^#\/?/, '').split('?')[0];
@@ -3937,6 +3937,9 @@ function navigate() {
   if (name === 'services') renderServices();
   if (name === 'gov') renderGov();
   if (name === 'dash') renderDash();
+  if (name === 'countries') renderCountries();
+  if (name === 'reports') renderReports();
+  if (name === 'help') renderHelp();
   if (name === 'market') renderMarketPage();
   window.scrollTo({ top: 0, behavior: 'auto' });
 }
@@ -3958,6 +3961,9 @@ function init() {
   initAi();
   initGov();
   initDash();
+  initCountries();
+  initReports();
+  initHelp();
   initEstimator();
   initContact();
   initAdmin();
@@ -4828,4 +4834,266 @@ function initDash() {
       toast('نقش داشبورد عوض شد', 'ok');
     });
   }
+}
+
+
+
+/* ==================== ماژول کشورها، هاب ایران، گزارش‌ها و راهنما ==================== */
+const COUNTRY_MODULES = [
+  {
+    key: 'uae', name: 'امارات متحده عربی',
+    docs: ['گواهی صادرات (Export Certificate)', 'فسخ ثبت / Deregistration', 'گواهی مبدأ از اتاق بازرگانی', 'فاکتور رسمی با مهر فروشنده'],
+    exit: ['فسخ ثبت و اظهارنامه صادراتی در دبی یا شارجه', 'بلیت رو-رو یا رزرو کانتینر ۴۰ فوت'],
+    pay: ['پرداخت رسمی از مسیر بانک یا صرافی مجاز', 'بررسی تحریم و مسیر انتقال پیش از هر پرداخت'],
+    note: 'رایج‌ترین مسیر دریایی؛ مدارک باید اصل و با مهر باشند.'
+  },
+  {
+    key: 'china', name: 'چین',
+    docs: ['گواهی صادرات چین', 'فاکتور رسمی کارخانه یا نمایشگاه', 'گواهی مبدأ CCPIT', 'بسته‌بندی و بارنامه کانتینری'],
+    exit: ['بارگیری در شانگهای، شنژن یا نینبو', 'اظهارنامه صادراتی و ترخیص گمرک چین'],
+    pay: ['پرداخت از مسیر قانونی و مجاز با مدارک کامل', 'بررسی مقررات صادرات و محدودیت‌ها'],
+    note: 'حمل کانتینری؛ زمان طولانی‌تر و نیاز به کنترل استاندارد.'
+  },
+  {
+    key: 'germany', name: 'آلمان',
+    docs: ['Zulassungsbescheinigung (سند خودرو)', 'گواهی صادرات گمرک آلمان', 'فاکتور رسمی دلال', 'گواهی مبدأ اتاق بازرگانی'],
+    exit: ['خروج از هامبورگ یا برمرهاون', 'ترخیص صادراتی و بیمه محموله'],
+    pay: ['پرداخت از مسیر بانکی مجاز و شفاف', 'هماهنگی مالیات و ارزش افزوده محلی'],
+    note: 'خودروهای اروپایی؛ هزینه حمل و مدارک بیشتر.'
+  },
+  {
+    key: 'japan', name: 'ژاپن',
+    docs: ['JEVIC / گواهی بازرسی', 'گواهی صادرات ژاپن', 'فاکتور و برگههای حراج', 'گواهی مبدأ اتاق بازرگانی'],
+    exit: ['بارگیری در یوکوهاما یا ناگویا', 'بارنامه و بیمه محموله'],
+    pay: ['پرداخت از مسیر بانکی مجاز و دارای مجوز'],
+    note: 'معمولاً شفاف‌ترین مدارک؛ زمان حمل ۳۰ تا ۴۵ روز.'
+  },
+  {
+    key: 'korea', name: 'کره جنوبی',
+    docs: ['گواهی صادرات کره', 'فاکتور رسمی', 'گواهی مبدأ اتاق بازرگانی', 'بارنامه رو-رو یا کانتینری'],
+    exit: ['خروج از بوسان یا اینچئون', 'ترخیص صادراتی و بیمه'],
+    pay: ['پرداخت از مسیر بانکی مجاز'],
+    note: 'رو-رو یا کانتینر؛ خودروهای کره‌ای پرتردد.'
+  },
+  {
+    key: 'turkey', name: 'ترکیه',
+    docs: ['سند مالکیت / Ruhsat', 'گواهی صادرات ترکیهای', 'فاکتور رسمی', 'گواهی مبدأ اتاق بازرگانی'],
+    exit: ['خروج زمینی از مرسین یا استانبول', 'اظهارنامه صادراتی و ترانزیت'],
+    pay: ['پرداخت از مسیر مجاز و شفاف'],
+    note: 'مرز زمینی بازرگان، رازی و سرو؛ زمان کوتاه‌تر.'
+  }
+];
+
+const IRAN_HUB = [
+  { title: 'بررسی شرایط واردات', text: 'سال ساخت، حجم موتور، نوع سوخت و شرایط آخرین بخشنامه.' },
+  { title: 'کنترل مشخصات خودرو', text: 'شاسی، مدل، تیپ و مطابقت با مدارک مبدأ.' },
+  { title: 'الزامات قانونی و مجوزها', text: 'ثبت سفارش، استاندارد و مجوزهای جاری با تاریخ.' },
+  { title: 'محاسبه هزینه ورود', text: 'حقوق ورودی، مالیات و ترخیص با منبع هر نرخ.' },
+  { title: 'پرونده گمرکی', text: 'اظهارنامه، ارزیابی، ترخیصیه و قبض انبار.' },
+  { title: 'استاندارد', text: 'مدارک، گزارش کارشناسی و تأییدیه رسمی.' },
+  { title: 'راهور و شماره‌گذاری', text: 'بازدید، نتیجه و شماره‌گذاری پس از تأیید.' },
+  { title: 'تحویل نهایی', text: 'صورتجلسه، تصاویر تحویل و بستن پرونده.' }
+];
+
+function renderCountries() {
+  const box = $('#countryModules');
+  if (box) {
+    box.innerHTML = COUNTRY_MODULES.map((c) => `
+      <article class="gcard gcard--org">
+        <div class="gcard-body">
+          <div class="car-head"><h3>${esc(c.name)}</h3><span class="tag">ماژول کشور</span></div>
+          <h4 class="file-sub">مدارک صادرات</h4>
+          <ul class="bullet-list">${c.docs.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>
+          <h4 class="file-sub">تشریفات خروج</h4>
+          <ul class="bullet-list">${c.exit.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>
+          <h4 class="file-sub">پرداخت و محدودیت‌ها</h4>
+          <ul class="bullet-list">${c.pay.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>
+          <p class="hint">${esc(c.note)}</p>
+        </div>
+      </article>`).join('');
+  }
+
+  const hub = $('#iranHub');
+  if (hub) {
+    hub.innerHTML = IRAN_HUB.map((h) => `
+      <article class="gcard gcard--org">
+        <div class="gcard-body">
+          <h3>${esc(h.title)}</h3>
+          <p class="car-line">${esc(h.text)}</p>
+          <p class="hint">وضعیت: در پرونده دیجیتال همان خودرو ثبت می‌شود.</p>
+        </div>
+      </article>`).join('');
+  }
+}
+
+function reportRows() {
+  const q = normText($('#reportSearch') ? $('#reportSearch').value : '');
+  return DB.get(K.orders, []).filter((o) => !q || normText(o.code).indexOf(q) >= 0);
+}
+
+function renderReports() {
+  const kpis = $('#reportKpis');
+  if (!kpis) return;
+
+  const rows = reportRows();
+  const verified = rows.reduce((sum, o) => sum + ((o.file && o.file.docs) || []).filter((d) => d.status === 'verified').length, 0);
+  const active = rows.filter((o) => (o.stage || 0) < 4).length;
+  const done = rows.filter((o) => (o.stage || 0) >= 19).length;
+
+  kpis.innerHTML = `
+    <div><span>پرونده‌ها</span><strong>${fa(rows.length)}</strong><small>در همین مرورگر</small></div>
+    <div><span>در مرحله خرید و معامله</span><strong>${fa(active)}</strong><small>مراحل ۱ تا ۴</small></div>
+    <div><span>تحویل‌شده</span><strong>${fa(done)}</strong><small>مرحله ۲۰</small></div>
+    <div><span>مدارک تأییدشده</span><strong>${fa(verified)}</strong><small>همه پرونده‌ها</small></div>`;
+
+  const byStage = {};
+  const byOrigin = {};
+  rows.forEach((o) => {
+    const stage = STAGES[o.stage || 0];
+    const stageKey = stage ? stage.title : '—';
+    byStage[stageKey] = (byStage[stageKey] || 0) + 1;
+    const origin = (o.data && o.data.originCountry) || 'نامشخص';
+    byOrigin[origin] = (byOrigin[origin] || 0) + 1;
+  });
+
+  const rowsHtml = (map) => {
+    const keys = Object.keys(map).sort((a, b) => map[b] - map[a]);
+    if (!keys.length) return '<p class="hint">داده‌ای نیست.</p>';
+    return keys.map((k) => `
+      <div class="mini-row">
+        <span>${esc(k)}</span>
+        <strong>${fa(map[k])}</strong>
+      </div>`).join('');
+  };
+
+  if ($('#reportStages')) $('#reportStages').innerHTML = rowsHtml(byStage);
+  if ($('#reportOrigins')) $('#reportOrigins').innerHTML = rowsHtml(byOrigin);
+
+  const tbody = $('#reportTable');
+  if (tbody) {
+    tbody.innerHTML = rows.map((o) => {
+      const d = o.data || {};
+      const docs = ((o.file && o.file.docs) || []).filter((x) => x.status === 'verified').length;
+      return `
+        <tr>
+          <td><span class="order-code" style="font-size:.8rem">${esc(o.code)}</span></td>
+          <td>${esc([d.make, d.model].filter(Boolean).join(' ') || '—')}</td>
+          <td>${esc(d.originCountry || '—')}</td>
+          <td>${esc(STAGES[o.stage || 0] ? STAGES[o.stage || 0].title : '—')}</td>
+          <td>${fa(docs)}</td>
+          <td><a class="mini-btn" href="#/file?code=${encodeURIComponent(o.code)}">پرونده</a></td>
+        </tr>`;
+    }).join('');
+  }
+
+  const empty = $('#reportEmpty');
+  if (empty) empty.hidden = rows.length > 0;
+}
+
+function initReports() {
+  const search = $('#reportSearch');
+  if (search) search.addEventListener('input', renderReports);
+
+  if ($('#reportCsv')) {
+    $('#reportCsv').addEventListener('click', () => {
+      const rows = reportRows();
+      if (!rows.length) {
+        toast('پرونده‌ای برای خروجی نیست', 'err');
+        return;
+      }
+      const lines = [['کد', 'خودرو', 'مبدأ', 'مرحله', 'مدارک تأییدشده'].map(csvEscape).join(',')];
+      rows.forEach((o) => {
+        const d = o.data || {};
+        const docs = ((o.file && o.file.docs) || []).filter((x) => x.status === 'verified').length;
+        lines.push([
+          o.code,
+          [d.make, d.model].filter(Boolean).join(' '),
+          d.originCountry || '',
+          STAGES[o.stage || 0] ? STAGES[o.stage || 0].title : '',
+          String(docs)
+        ].map(csvEscape).join(','));
+      });
+      const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'karplak-files.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('خروجی CSV گزارش‌ها آماده شد', 'ok');
+    });
+  }
+
+  if ($('#reportClear')) {
+    $('#reportClear').addEventListener('click', () => {
+      const all = DB.get(K.orders, []);
+      if (!all.length) {
+        toast('پرونده‌ای وجود ندارد', 'err');
+        return;
+      }
+      if (!window.confirm('همه پرونده‌های این مرورگر پاک شود؟ این کار برگشت‌پذیر نیست.')) return;
+      DB.set(K.orders, []);
+      renderReports();
+      renderAdmin();
+      renderDash();
+      toast('همه پرونده‌ها پاک شدند', 'ok');
+    });
+  }
+}
+
+function renderHelp() {
+  const box = $('#helpFaq');
+  if (box) {
+    const q = normText($('#helpSearch') ? $('#helpSearch').value : '');
+    const list = FAQ.filter((f) => !q || normText(f.q + ' ' + f.a).indexOf(q) >= 0);
+
+    box.innerHTML = list.length
+      ? list.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')
+      : '<p class="hint">پرسشی با این جست‌وجو پیدا نشد؛ تیکت بفرستید.</p>';
+  }
+
+  const tickets = $('#helpTickets');
+  if (tickets) {
+    const all = DB.get('plakiran.tickets', []);
+    tickets.innerHTML = all.length
+      ? all.map((t) => `
+        <div class="mini-row">
+          <span><strong>${esc(t.name)}</strong><br><small>${esc(t.text)}</small></span>
+          <small class="muted">${faDate(t.at)}</small>
+        </div>`).join('')
+      : '<p class="hint">هنوز تیکتی ثبت نشده است.</p>';
+  }
+}
+
+function initHelp() {
+  const search = $('#helpSearch');
+  if (search) search.addEventListener('input', renderHelp);
+
+  const form = $('#helpTicketForm');
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = fieldValue('helpName');
+      const phone = toLatin(fieldValue('helpPhone')).replace(/\D/g, '');
+      const text = fieldValue('helpText');
+
+      if (!name || phone.length !== 11 || !text) {
+        toast('نام، موبایل ۱۱ رقمی و متن تیکت را کامل کنید', 'err');
+        return;
+      }
+
+      const all = DB.get('plakiran.tickets', []);
+      all.unshift({ id: 't-' + Date.now().toString(36), at: new Date().toISOString(), name, phone, text, status: 'در انتظار پاسخ (نمایشی)' });
+      DB.set('plakiran.tickets', all);
+      form.reset();
+      renderHelp();
+      toast('تیکت ثبت شد', 'ok');
+    });
+  }
+
+  renderHelp();
+}
+
+function initCountries() {
+  renderCountries();
 }
