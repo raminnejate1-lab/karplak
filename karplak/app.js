@@ -6029,8 +6029,13 @@ function saveOthers() {
   DB.set('karplak.others', saved);
 }
 
-function renderSellerRequests() {
-  const box = $('#sellerRequests');
+function renderSellers() {
+  setPanelLang(DB.get('karplak.panelLang', 'fa'));
+  renderSellerRequests();
+  renderNotify();
+}
+
+function renderSellerRequests() {  const box = $('#sellerRequests');
   if (!box) return;
 
   const all = DB.get(K_SELLER_REQ, []);
