@@ -1603,9 +1603,32 @@ section[id], .view >section, .block{scroll-margin-top:84px}
 .block{padding:2rem 0 0}
 
 /* صفحه اول: عنوان، سه ورودی، عکس */
-#view-home .stat-strip,
-#view-home .block,
-#view-home .cta-band{display:none!important}
+#view-home .stat-strip{margin-top:-1.6rem}
+
+/* زیرمنوی «اعضا و خدمات» */
+.nav-group{position:relative;display:inline-flex}
+.nav-drop{
+  font-family:var(--font-display);font-weight:600;font-size:.96rem;
+  color:rgba(255,255,255,.78);background:transparent;border:0;
+  padding:.55rem .75rem;border-radius:10px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:.3rem;min-height:44px;
+}
+.nav-drop:hover,.nav-group.is-open .nav-drop{color:#fff;background:rgba(255,255,255,.08)}
+.nav-caret{font-size:.7rem;opacity:.7}
+.nav-sub{
+  display:none;position:absolute;top:calc(100% + .35rem);inset-inline-start:0;
+  min-width:220px;padding:.4rem;z-index:80;
+  background:var(--navy);border:1px solid rgba(255,255,255,.12);
+  border-radius:12px;box-shadow:0 24px 44px -24px rgba(0,0,0,.8);
+  grid-template-columns:1fr;
+}
+.nav-group.is-open .nav-sub,
+.nav-group:hover .nav-sub{display:grid}
+.nav-sub a{
+  padding:.55rem .7rem;border-radius:8px;font-size:.9rem;color:rgba(255,255,255,.8);
+  font-family:var(--font-display);
+}
+.nav-sub a:hover{background:rgba(255,255,255,.1);color:#fff}
 
 .entry-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-top:1.1rem}
 .entry-card{
@@ -1678,4 +1701,20 @@ section[id], .view >section, .block{scroll-margin-top:84px}
   #view-cost .cost-warning,
   #view-cost .check-row{display:none!important}
   #view-cost .estimate-out .quote-sum strong{color:#000}
+}
+
+
+/* زیرمنوی «اعضا و خدمات» در موبایل */
+@media (max-width:760px){
+  .nav-group{position:static;display:block}
+  .nav-drop{width:100%;justify-content:space-between;min-height:46px;font-size:1rem}
+  .nav-sub{
+    position:static;min-width:0;padding:.2rem 0 .2rem .8rem;
+    background:transparent;border:0;box-shadow:none;
+    display:none;
+  }
+  .nav-group.is-open .nav-sub{display:grid}
+  .nav-group:hover .nav-sub{display:none}
+  .nav-group.is-open:hover .nav-sub{display:grid}
+  .nav-sub a{min-height:42px;display:flex;align-items:center}
 }

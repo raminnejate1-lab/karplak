@@ -3952,7 +3952,16 @@ function navigate() {
   if (name === 'countries') renderCountries();
   if (name === 'reports') renderReports();
   if (name === 'help') renderHelp();
-  if (name === 'market') renderMarketPage();
+  if (name === 'market') {
+    const raw = String(location.hash || '');
+    if (raw.indexOf('role=') >= 0) market.role = hashParam('role');
+    if (raw.indexOf('tab=') >= 0) {
+      market.tab = hashParam('tab') || 'directory';
+      $$('#marketTabs .tab').forEach((b) => b.classList.toggle('is-active', b.dataset.tab === market.tab));
+      $$('#view-market .tab-panel').forEach((p) => p.classList.toggle('is-active', p.dataset.panel === market.tab));
+    }
+    renderMarketPage();
+  }
   window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
@@ -5807,6 +5816,29 @@ function calcCost() {
 }
 
 function initCore() {
+  const membersToggle = $('#membersToggle');
+  if (membersToggle) {
+    membersToggle.addEventListener('click', () => {
+      const group = $('#membersGroup');
+      if (!group) return;
+      const open = group.classList.toggle('is-open');
+      membersToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
+    document.addEventListener('click', (e) => {
+      const group = $('#membersGroup');
+      if (!group || group.contains(e.target)) return;
+      group.classList.remove('is-open');
+      membersToggle.setAttribute('aria-expanded', 'false');
+    });
+
+    $$('#membersMenu a').forEach((a) => a.addEventListener('click', () => {
+      const group = $('#membersGroup');
+      if (group) group.classList.remove('is-open');
+      membersToggle.setAttribute('aria-expanded', 'false');
+    }));
+  }
+
   renderRegulation();
   renderRatesGrid();
   renderOtherGrid();

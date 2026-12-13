@@ -39,6 +39,25 @@
       <a href="#/steps">مراحل واردات</a>
       <a href="#/track">پیگیری</a>
       <a href="#/contact">تماس</a>
+      <div class="nav-group" id="membersGroup">
+        <button type="button" class="nav-drop" id="membersToggle" aria-expanded="false" aria-controls="membersMenu">
+          اعضا و خدمات <span class="nav-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="nav-sub" id="membersMenu">
+          <a href="#/market">بازار اعضا</a>
+          <a href="#/market?role=seller">فروشنده</a>
+          <a href="#/market?role=buyer">خریدار</a>
+          <a href="#/market?role=freight">حمل و نقل</a>
+          <a href="#/market?role=broker">ترخیص‌کار</a>
+          <a href="#/services">سایر خدمات</a>
+          <a href="#/market?tab=register">ثبت‌نام عضو</a>
+          <a href="#/market?tab=inbox">پیام‌ها</a>
+          <a href="#/order">ثبت درخواست</a>
+          <a href="#/file">پرونده خودرو</a>
+          <a href="#/plates">انواع پلاک</a>
+          <a href="#/countries">کشورها</a>
+        </div>
+      </div>
     </nav>
 
     <div class="header-actions">
@@ -73,15 +92,25 @@
               <strong>خودرو را انتخاب کن</strong>
               <small>بانک خودرو، مقایسه و برآورد تا شماره‌گذاری</small>
             </a>
-            <a class="entry-card" href="#/sellers" id="entrySeller">
+            <a class="entry-card" href="#/market?role=seller" id="entrySeller">
               <span class="entry-tag">فروشنده</span>
               <strong>خودرو عرضه کن</strong>
-              <small>پنل انگلیسی و عربی؛ نمایش پس از تأیید مجوز</small>
+              <small>آگهی، قیمت و مدارک؛ نمایش پس از تأیید مجوز</small>
             </a>
-            <a class="entry-card" href="#/sellers" id="entryService">
-              <span class="entry-tag">خدمات‌دهنده</span>
+            <a class="entry-card" href="#/market?role=freight" id="entryFreight">
+              <span class="entry-tag">حمل و نقل</span>
+              <strong>حمل خودرو</strong>
+              <small>کشتی‌رانی، باربری و حمل زمینی</small>
+            </a>
+            <a class="entry-card" href="#/market?role=broker" id="entryBroker">
+              <span class="entry-tag">ترخیص‌کار</span>
+              <strong>ترخیص و اظهار</strong>
+              <small>کارگزار گمرکی، بازرسی و استاندارد</small>
+            </a>
+            <a class="entry-card" href="#/services" id="entryService">
+              <span class="entry-tag">سایر خدمات</span>
               <strong>خدمت خود را ثبت کن</strong>
-              <small>بازرسی، حمل، بیمه، ترخیص و تحویل</small>
+              <small>بازرسی، بیمه، استاندارد و تحویل</small>
             </a>
           </div>
           <ul class="hero-badges">
@@ -1939,7 +1968,26 @@
       <a href="#/cost">محاسبه هزینه</a>
       <a href="#/steps">مراحل واردات</a>
       <a href="#/track">پیگیری</a>
-      <a href="#/contact">تماس</a>
+      <a href="#/market">بازار اعضا</a>
+      <a href="#/market?tab=register">ثبت‌نام عضو</a>
+      <a href="#/market?tab=inbox">پیام‌ها</a>
+      <a href="#/services">بازار خدمات</a>
+      <a href="#/sellers">پنل فروشنده</a>
+      <a href="#/order">ثبت درخواست</a>
+      <a href="#/file">پرونده خودرو</a>
+      <a href="#/plates">انواع پلاک</a>
+      <a href="#/countries">کشورها</a>
+      <a href="#/global">بازار جهانی</a>
+      <a href="#/route">مسیر واردات</a>
+      <a href="#/deals">معاملات</a>
+      <a href="#/ai">آزمایشگاه AI</a>
+      <a href="#/gov">Sandbox سازمان‌ها</a>
+      <a href="#/dash">داشبورد</a>
+      <a href="#/reports">گزارش‌ها</a>
+      <a href="#/help">راهنما</a>
+      <a href="#/marketing">معرفی و بازاریابی</a>
+      <a href="#/about">درباره</a>
+      <a href="#/contact">تماس و قوانین</a>
     </div>
     <div class="footer-note">
       <p>راهنمای عمومی؛ مرجع نهایی گمرک ایران و راهور ناجا است.</p>
@@ -1956,6 +2004,6 @@
   </div>
 </noscript>
 
-<script src="app.js?v=10" defer></script>
+<script src="app.js?v=11" defer></script>
 </body>
 </html>
