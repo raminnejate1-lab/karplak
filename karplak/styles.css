@@ -1,24 +1,50 @@
 /* ============ پایه ============ */
 :root{
-  --ink:#0b1424;
-  --ink-2:#132439;
-  --ink-3:#21395a;
-  --muted:#5d6b80;
-  --line:#e4e9f2;
-  --bg:#f5f7fc;
-  --card:#ffffff;
-  --gold:#d8a33c;
-  --gold-2:#f2cf83;
-  --gold-soft:#fdf4e2;
-  --teal:#0f7a6e;
-  --danger:#c0392b;
-  --ok:#1c8b5a;
-  --radius:18px;
+  /* رنگ‌های برند */
+  --navy:#101B2B;
+  --navy-2:#182741;
+  --gold:#D5A64A;
+  --gold-2:#E8C87F;
+  --surface:#F4F6F8;
+  --success:#16856B;
+  --danger:#C0392B;
+  --warning:#B7791F;
+  --text:#202B38;
+  --text-2:#667085;
+  --line:#E4E7EC;
+  --line-2:#D0D5DD;
+
+  /* نگاشت نام‌های قدیمی تا هیچ صفحه‌ای نشکند */
+  --ink:var(--navy);
+  --ink-2:#20304A;
+  --ink-3:#3A5372;
+  --muted:var(--text-2);
+  --bg:var(--surface);
+  --card:#FFFFFF;
+  --gold-soft:#FBF3E4;
+  --teal:var(--success);
+  --ok:var(--success);
+
+  /* اندازه‌ها و سایه‌ها */
+  --radius:16px;
   --radius-sm:12px;
-  --shadow:0 26px 50px -32px rgba(11,20,36,.55);
-  --shadow-sm:0 14px 30px -24px rgba(11,20,36,.5);
-  --container:1140px;
-  --font:'Vazirmatn','IRANSans',Tahoma,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --radius-lg:22px;
+  --shadow:0 22px 48px -34px rgba(16,27,43,.5);
+  --shadow-sm:0 10px 24px -20px rgba(16,27,43,.38);
+  --container:1180px;
+
+  /* فاصله‌های استاندارد */
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:24px;
+  --space-6:32px;
+
+  /* تایپوگرافی */
+  --font-display:'Peyda','Vazirmatn',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font:'Vazirmatn',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-num:'Inter','Vazirmatn',system-ui,sans-serif;
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -1146,3 +1172,414 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
 
 .offer-row{display:flex;gap:.4rem;align-items:center}
 .offer-row .input{width:96px;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
+
+
+
+/* ============================================================
+   لایه طراحی ممتاز — PREMIUM AUTOMOTIVE TECHNOLOGY
+   یک Design System مرکزی: تایپوگرافی، دکمه‌ها، فرم‌ها، کارت‌ها،
+   جدول‌ها، نشانگرها، داشبورد، پرونده و بازار.
+   ============================================================ */
+
+/* ---------- ۱. پایه و تایپوگرافی ---------- */
+html{-webkit-text-size-adjust:100%}
+
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--text);
+  font-size:15.5px;
+  line-height:1.85;
+  letter-spacing:0;
+}
+
+h1,h2,h3,h4{
+  font-family:var(--font-display);
+  color:var(--navy);
+  letter-spacing:-.005em;
+  line-height:1.4;
+}
+h1{font-size:clamp(1.85rem,3.4vw,3.1rem);line-height:1.32}
+h2{font-size:clamp(1.25rem,2vw,1.75rem)}
+h3{font-size:1.05rem}
+h4{font-size:.92rem}
+
+p{margin:0 0 .9rem;font-size:.97rem}
+li{font-size:.97rem}
+small{font-size:.8rem}
+.hint{font-size:.82rem;line-height:1.8;color:var(--text-2)}
+.muted{color:var(--text-2)}
+
+.eyebrow{
+  font-family:var(--font-num);
+  font-size:.76rem;
+  letter-spacing:.06em;
+  color:var(--gold-2);
+  background:rgba(213,166,74,.12);
+  border:1px solid rgba(213,166,74,.3);
+  padding:.28rem .7rem;
+  border-radius:999px;
+}
+
+/* اعداد لاتین با Inter، فارسی با Vazirmatn */
+[dir="ltr"],
+.order-code,
+.car-price,
+.quote-sum strong,
+.listing-price,
+.file-stats small,
+thead th,
+.stat strong{
+  font-family:var(--font-num);
+  font-variant-numeric:tabular-nums;
+}
+
+/* ---------- ۲. هدر و منو ---------- */
+.site-header{
+  background:rgba(16,27,43,.96);
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.header-inner{min-height:76px;gap:.9rem}
+
+.brand-mark svg{width:36px;height:36px}
+.brand-text strong{
+  font-family:var(--font-display);
+  font-size:1.16rem;
+  letter-spacing:0;
+}
+.brand-text small{font-size:.72rem;color:rgba(255,255,255,.62)}
+
+.nav a{
+  font-family:var(--font-display);
+  font-size:.96rem;
+  font-weight:600;
+  padding:.55rem .75rem;
+  border-radius:10px;
+  color:rgba(255,255,255,.74);
+}
+.nav a:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav a.active{
+  background:rgba(213,166,74,.16);
+  color:#fff;
+  box-shadow:inset 0 0 0 1px rgba(213,166,74,.42);
+}
+
+.nav-toggle{
+  min-width:44px;min-height:44px;
+  background:rgba(255,255,255,.07);
+  border-color:rgba(255,255,255,.2);
+}
+
+/* ---------- ۳. دکمه‌ها ---------- */
+.btn{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:.95rem;
+  min-height:48px;
+  padding:.72rem 1.35rem;
+  border-radius:12px;
+  letter-spacing:0;
+}
+.btn-sm{min-height:40px;padding:.5rem 1rem;font-size:.86rem;border-radius:10px}
+.btn-gold{
+  background:linear-gradient(135deg,var(--gold-2),var(--gold));
+  color:#241A08;
+  box-shadow:0 14px 28px -20px rgba(213,166,74,.85);
+}
+.btn-ghost{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.26)}
+.view .btn-ghost{background:#fff;border-color:var(--line-2);color:var(--navy)}
+.view .btn-ghost:hover{background:#F7F8FA}
+
+.mini-btn{
+  font-family:var(--font-display);
+  min-height:34px;
+  padding:.3rem .7rem;
+  border-radius:8px;
+  font-size:.78rem;
+  border-color:var(--line-2);
+  color:var(--navy-2);
+  background:#F7F8FA;
+}
+.mini-btn--gold{background:var(--gold-soft);border-color:#EBD9B4;color:#5C470F}
+.mini-btn--danger{background:#FDEFED;border-color:#F3CDC7;color:#A33125}
+.copy-btn, .chip, .tag, .badge-status, .doc-badge{font-family:var(--font-display)}
+
+/* ---------- ۴. فرم‌ها ---------- */
+.input{
+  min-height:46px;
+  border:1px solid var(--line-2);
+  border-radius:10px;
+  font-size:.95rem;
+  color:var(--text);
+  padding:.6rem .8rem;
+}
+.input:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(213,166,74,.18)}
+.input.invalid{border-color:var(--danger);box-shadow:0 0 0 4px rgba(192,57,43,.12)}
+.field{margin-bottom:1rem;gap:.35rem}
+.field label{font-family:var(--font-display);font-size:.86rem;color:var(--navy-2)}
+.field label em{color:var(--danger)}
+textarea.input{min-height:96px}
+select.input{background-position:calc(0% + 16px) calc(50% - 2px),calc(0% + 21px) calc(50% - 2px)}
+
+/* ---------- ۵. کارت‌ها و بلوک‌ها ---------- */
+.card,.plate-card,.plate-option,.account-card,.member-card,.listing-card,.request-card,.gcard,.ai-card,.deal-card,.checklist-box,.origin-card,.file-stats > div{
+  border-radius:var(--radius);
+  border:1px solid var(--line);
+  box-shadow:0 1px 2px rgba(16,27,43,.05);
+}
+.card:hover,.gcard:hover,.plate-card:hover{
+  transform:translateY(-2px);
+  border-color:var(--line-2);
+  box-shadow:0 18px 36px -26px rgba(16,27,43,.4);
+}
+.block{padding:2.4rem 0 0}
+.block-head h2{padding-bottom:.45rem}
+.block-head h2::after{height:3px;width:44px;background:linear-gradient(90deg,var(--gold),transparent)}
+.block-head p{font-size:.92rem;color:var(--text-2)}
+
+.page-head{
+  background:linear-gradient(150deg,var(--navy),#1B2C46);
+  padding:3rem 0 2.6rem;
+}
+.page-head h1{color:#fff;margin-bottom:.5rem}
+.page-head p{color:rgba(255,255,255,.74);font-size:1rem;max-width:70ch}
+
+/* ---------- ۶. هیرو صفحه اصلی ---------- */
+.hero{background:linear-gradient(160deg,#0C1624 0%,#132135 54%,#1B2C46 100%)}
+.hero-inner{
+  align-items:center;
+  gap:2.4rem;
+  padding:3.6rem 1.15rem 4rem;
+  grid-template-columns:1.05fr .95fr;
+}
+.hero h1{color:#fff;max-width:19ch;margin-bottom:.7rem}
+.hero .lead{font-size:1rem;line-height:1.95;color:rgba(255,255,255,.78);max-width:50ch}
+.hero-cta{margin:1.6rem 0 1.4rem;gap:.7rem}
+.hero-cta .btn{min-width:186px}
+.hero-badges li{font-size:.78rem;color:rgba(255,255,255,.76);padding:.3rem .75rem}
+
+.hero-visual{order:-1;display:flex;flex-direction:column;gap:.9rem;align-items:stretch}
+.hero-car{
+  position:relative;margin:0;overflow:hidden;
+  border-radius:var(--radius-lg);
+  border:1px solid rgba(213,166,74,.28);
+  background:#0E1A2A;
+  box-shadow:0 44px 80px -50px rgba(0,0,0,.95);
+}
+.hero-photo{
+  display:block;width:100%;height:auto;
+  aspect-ratio:16/9;object-fit:cover;
+}
+.hero-car figcaption{
+  position:absolute;inset-block-end:0;inset-inline:0;
+  padding:2.4rem .9rem .55rem;
+  font-size:.68rem;color:rgba(255,255,255,.78);
+  background:linear-gradient(to top,rgba(8,14,23,.92),rgba(8,14,23,0));
+  text-align:start;
+}
+/* اجزای هیروی قبلی از دید خارج می‌شوند (کدها حفظ، نمایش حذف) */
+.hero-car-svg,
+.hero-credit,
+.hero-plate,
+.hero-note{display:none!important}
+
+/* ---------- ۷. بازار جهانی و کارت خودرو ---------- */
+.market-toolbar{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:.8rem;
+  box-shadow:0 1px 2px rgba(16,27,43,.05);
+}
+.market-toolbar .input{min-height:44px}
+.gcard{overflow:hidden;background:var(--card)}
+.gcard-media{
+  padding:0;
+  background:linear-gradient(150deg,#0E1A2A,#1B2C46);
+  aspect-ratio:16/7;
+  display:flex;align-items:center;justify-content:center;
+}
+.gcard-car{max-height:100%;width:100%;opacity:.92}
+.gcard-body{padding:1rem 1.05rem 1.1rem;gap:.4rem}
+.gcard-body .car-head h3{font-size:1rem;font-family:var(--font-display)}
+.car-meta div{border-bottom:1px dashed var(--line);font-size:.8rem}
+.car-meta dt{color:var(--text-2)}
+.car-meta dd{color:var(--navy-2)}
+.trust-pill{font-size:.7rem;border-radius:999px}
+.car-line{color:var(--text-2)}
+
+/* ---------- ۸. جزئیات خودرو ---------- */
+.carhero{
+  border-radius:var(--radius-lg);
+  padding:1.8rem 1.9rem;
+  background:linear-gradient(150deg,var(--navy),#1B2C46);
+}
+.carhero h1{font-size:clamp(1.5rem,2.6vw,2.1rem)}
+.car-price{font-size:1.5rem;color:var(--gold-2)}
+.carhero-actions .mini-btn,.carhero-actions .btn-ghost{
+  background:rgba(255,255,255,.1);
+  border-color:rgba(255,255,255,.24);
+  color:#fff;
+}
+.spec-list--light dt{color:var(--text-2)}
+.spec-list--light dd{color:var(--navy-2);font-weight:600}
+.spec-list--light div{border-bottom:1px dashed var(--line);padding-bottom:.35rem}
+
+/* ---------- ۹. داشبورد و KPI ---------- */
+.file-stats{gap:.9rem}
+.file-stats > div{padding:1rem 1.1rem;background:var(--card)}
+.file-stats span{
+  font-family:var(--font-display);
+  font-size:.76rem;
+  color:var(--text-2);
+}
+.file-stats strong{
+  font-family:var(--font-display);
+  font-size:1.3rem;
+  color:var(--navy);
+  margin:.15rem 0;
+}
+.file-stats small{color:var(--text-2)}
+
+.file-head{
+  border-radius:var(--radius-lg);
+  background:linear-gradient(150deg,var(--navy),#1B2C46);
+  padding:1.4rem 1.5rem;
+}
+.file-head h2{font-size:1.15rem}
+.file-head .muted{color:rgba(255,255,255,.62)}
+.file-head .btn-ghost{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.24);color:#fff}
+
+.status-item{border-bottom:1px solid #F0F2F5}
+.status-dot{width:28px;height:28px;font-family:var(--font-num)}
+.status-text strong{font-family:var(--font-display);font-size:.88rem}
+.status-text small{font-size:.76rem}
+.status-item.done .status-dot{background:var(--success);border-color:var(--success)}
+.status-item.current .status-dot{background:var(--gold);border-color:var(--gold);color:#241A08}
+
+.review-section{background:#FAFBFC;border-color:var(--line)}
+.review-section h3{font-family:var(--font-display)}
+
+/* ---------- ۱۰. جدول‌ها، تب‌ها و نشان‌ها ---------- */
+.table-wrap{-webkit-overflow-scrolling:touch;border-radius:14px;border:1px solid var(--line)}
+.table{min-width:620px;font-size:.86rem}
+.table th{
+  background:#F7F8FA;
+  font-family:var(--font-display);
+  font-size:.78rem;
+  color:var(--navy-2);
+  border-bottom:1px solid var(--line);
+}
+.table td,.table th{padding:.8rem .9rem}
+.table tbody tr:hover{background:#FAFBFC}
+
+.tabs{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.3rem}
+.tab{font-family:var(--font-display);font-size:.86rem;padding:.5rem .9rem;border-radius:9px}
+.tab.is-active{background:var(--navy);color:#fff}
+
+.chip{font-family:var(--font-display);border-radius:999px;min-height:34px}
+.chip.is-active{background:var(--gold-soft);border-color:#EBD9B4;color:#5C470F}
+.tag{border-radius:999px;font-size:.7rem;background:#F2F4F7;color:var(--navy-2)}
+.doc-badge{border-radius:999px}
+.doc-badge--declared{background:#F2F4F7;color:var(--text-2)}
+.doc-badge--checked{background:#FBF3E4;color:#7A5A12}
+.doc-badge--verified{background:#E9F6F1;color:#0F6B57}
+
+.badge-status{background:#F2F4F7;color:var(--navy-2);border-radius:999px}
+.empty-state{font-size:.88rem;color:var(--text-2)}
+.notice{background:var(--gold-soft);border-color:#EBD9B4;border-radius:var(--radius)}
+.online-note{border-radius:12px}
+
+/* ---------- ۱۱. استعلام قیمت و پرونده ---------- */
+.estimate-out table{font-size:.88rem}
+.estimate-out td{border-bottom:1px dashed var(--line)}
+.estimate-out tr:last-child td{color:var(--navy);font-family:var(--font-display)}
+.quote-sum{
+  background:var(--gold-soft);
+  border:1px dashed #E6CFA0;
+  border-radius:14px;
+}
+.quote-sum strong{font-family:var(--font-display);color:var(--navy)}
+.quote-car{background:linear-gradient(150deg,var(--navy),#1B2C46);border-radius:var(--radius)}
+.spec-list dt{color:rgba(255,255,255,.62)}
+
+.route-map{border-radius:var(--radius);border:1px solid var(--line)}
+.deal-card{border-radius:var(--radius);border:1px solid var(--line)}
+.deal-step{border-radius:999px;font-family:var(--font-display)}
+.draft{border-radius:12px}
+
+/* ---------- ۱۲. فوتر ---------- */
+.site-footer{background:var(--navy);border-top:1px solid rgba(255,255,255,.08);padding:2.4rem 0 1.8rem}
+.footer-brand strong{font-family:var(--font-display);font-size:1.1rem}
+.footer-brand p{font-size:.84rem;color:rgba(255,255,255,.6)}
+.footer-links a{font-size:.86rem;color:rgba(255,255,255,.74)}
+.footer-links a:hover{color:var(--gold-2)}
+.footer-note p{font-size:.78rem;color:rgba(255,255,255,.5)}
+
+/* ---------- ۱۳. دسترس‌پذیری ---------- */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible{
+  outline:2px solid var(--gold);
+  outline-offset:2px;
+}
+.btn:disabled,.mini-btn:disabled{opacity:.5;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){
+  .card:hover,.gcard:hover,.plate-card:hover{transform:none}
+}
+
+/* ---------- ۱۴. موبایل و تبلت ---------- */
+@media (max-width:1000px){
+  .hero-inner{grid-template-columns:1fr;padding:2rem 1.05rem 2.6rem;gap:1.4rem}
+  .hero-visual{order:-1}
+  .hero h1{max-width:none}
+  .hero-cta .btn{min-width:0}
+  .gcard-media{aspect-ratio:16/6}
+}
+
+@media (max-width:760px){
+  body{font-size:15px;line-height:1.85}
+  h1{font-size:1.7rem}
+  h2{font-size:1.24rem}
+
+  .hero-inner{padding:1.6rem 1rem 2.2rem;gap:1.2rem}
+  .hero-cta{flex-direction:column;align-items:stretch}
+  .hero-cta .btn{width:100%}
+  .hero-badges{gap:.4rem}
+  .hero-car{border-radius:16px}
+
+  .page-head{padding:2.2rem 0 1.9rem}
+  .page-head h1{font-size:1.55rem}
+  .page-head p{font-size:.92rem}
+
+  .nav a{
+    display:flex;align-items:center;
+    min-height:46px;font-size:1rem;
+    padding:.55rem .8rem;
+  }
+  .header-inner{min-height:66px}
+
+  .btn{min-height:48px;width:100%}
+  .btn-sm{width:auto;min-height:40px}
+  .mini-btn{min-height:40px}
+  .hero-cta .btn,.success-actions .btn,.cta-actions .btn{width:100%}
+
+  .input{min-height:48px;font-size:1rem}
+
+  .gcard-media{aspect-ratio:16/6.4}
+  .file-stats{grid-template-columns:repeat(2,1fr)}
+  .table{min-width:560px}
+  .table td,.table th{padding:.7rem .8rem}
+  .carhero{padding:1.2rem}
+  .file-head{padding:1.1rem}
+  .market-toolbar{padding:.6rem}
+  .market-toolbar .input{flex:1 1 100%}
+}
+
+@media (max-width:420px){
+  .file-stats{grid-template-columns:1fr}
+  .table{min-width:520px}
+}
