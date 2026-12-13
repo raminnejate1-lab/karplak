@@ -26,6 +26,7 @@ const STATIC_FILES = new Set([
   'karplak/app.js',
   'karplak/styles.css',
   'karplak/icon.svg',
+  'karplak/hero-lc300.jpg',
   'karplak/favicon.png',
   'karplak/apple-touch-icon.png'
 ]);
@@ -34,6 +35,7 @@ const MIME = {
   'karplak/app.js': 'application/javascript; charset=utf-8',
   'karplak/styles.css': 'text/css; charset=utf-8',
   'karplak/icon.svg': 'image/svg+xml; charset=utf-8',
+  'karplak/hero-lc300.jpg': 'image/jpeg',
   'karplak/favicon.png': 'image/png',
   'karplak/apple-touch-icon.png': 'image/png'
 };
