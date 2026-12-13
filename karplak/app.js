@@ -5600,6 +5600,12 @@ function renderRatesGrid() {
     </div>`).join('');
 }
 
+function renderCostPage() {
+  renderRegulation();
+  fillCostSelects();
+  renderCostCar();
+}
+
 function costSelectedCar() {
   const brand = fieldValue('costBrand');
   const model = fieldValue('costModel');
@@ -5753,7 +5759,7 @@ function calcCost() {
   ];
 
   const otherRows = OTHER_COSTS.map((o) => [o.label, others[o.key], '']);
-  const totalUsd = usdRows.slice(3).reduce((sum, row) => sum + (row[1] || 0), 0);
+  const totalUsd = (hasFob && hasBase ? cif : 0) + usdRows.slice(5).reduce((sum, row) => sum + (row[1] || 0), 0);
   const othersUsd = OTHER_COSTS.reduce((sum, o) => sum + (others[o.key].cur === 'usd' ? others[o.key].amount : 0), 0);
   const othersToman = OTHER_COSTS.reduce((sum, o) => sum + (others[o.key].cur === 'toman' ? others[o.key].amount : 0), 0);
 
