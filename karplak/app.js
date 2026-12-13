@@ -3973,7 +3973,8 @@ function init() {
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', init);
 } else {
-  init();
+  /* صبر می‌کنیم تا کل اسکریپت (و داده‌های پایین فایل) خوانده شود */
+  window.setTimeout(init, 0);
 }
 
 
