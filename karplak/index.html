@@ -35,13 +35,17 @@
 
     <nav class="nav" id="mainNav" aria-label="منوی اصلی">
       <a href="#/home">خانه</a>
+      <a href="#/global">بازار جهانی</a>
       <a href="#/quote">استعلام قیمت</a>
       <a href="#/order">ثبت درخواست</a>
       <a href="#/plates">انواع پلاک</a>
       <a href="#/market">بازار اعضا</a>
+      <a href="#/services">بازار خدمات</a>
       <a href="#/route">مسیر واردات</a>
       <a href="#/track">پیگیری</a>
       <a href="#/file">پرونده خودرو</a>
+      <a href="#/ai">آزمایشگاه AI</a>
+      <a href="#/dash">داشبورد</a>
       <a href="#/marketing">معرفی و بازاریابی</a>
     </nav>
 
@@ -727,6 +731,162 @@
         </div>
         <div class="estimate-out" id="quoteOut"></div>
       </section>
+    </div>
+  </section>
+
+  <!-- ==================== GLOBAL MARKET ==================== -->
+  <section class="view" id="view-global">
+    <div class="page-head">
+      <div class="wrap">
+        <span class="eyebrow">بازار جهانی خودرو</span>
+        <h1>خودرو از فروشندگان کشورهای مختلف</h1>
+        <p>فیلتر بر اساس کشور، برند، سال و بودجه؛ وضعیت اطلاعات هر خودرو سه‌سطحی و مشخص است.</p>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="market-toolbar">
+        <input class="input" id="gSearch" type="search" placeholder="جست‌وجو: برند، مدل، کشور…">
+        <select class="input" id="gCountry"><option value="">همه کشورها</option></select>
+        <select class="input" id="gBrand"><option value="">همه برندها</option></select>
+        <select class="input" id="gYear"><option value="">همه سال‌ها</option></select>
+        <select class="input" id="gSort">
+          <option value="new">جدیدترین</option>
+          <option value="cheap">ارزان‌ترین</option>
+          <option value="expensive">گران‌ترین</option>
+        </select>
+        <button type="button" class="mini-btn" id="gClear">حذف فیلترها</button>
+      </div>
+      <p class="hint" id="gCount"></p>
+      <div class="global-grid" id="gResults"></div>
+    </div>
+  </section>
+
+  <!-- ==================== CAR DETAIL ==================== -->
+  <section class="view" id="view-car">
+    <div class="wrap" id="carWrap"></div>
+  </section>
+
+  <!-- ==================== SERVICES ==================== -->
+  <section class="view" id="view-services">
+    <div class="page-head">
+      <div class="wrap">
+        <span class="eyebrow">بازار خدمات</span>
+        <h1>کارشناس، بازرسی، حمل، بیمه، ترخیص و تحویل</h1>
+        <p>ارائه‌دهندگان با پروفایل، محدوده فعالیت، تعرفه و امتیاز؛ درخواست پیشنهاد بدهید و مقایسه کنید.</p>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="chips" id="serviceChips"></div>
+      <div class="global-grid" id="serviceResults"></div>
+
+      <section class="block">
+        <header class="block-head"><h2>درخواست‌های من</h2><p>درخواست‌های آزمایشی که برای ارائه‌دهندگان ثبت کرده‌اید.</p></header>
+        <div class="mini-list" id="serviceRequests"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ==================== AI LAB ==================== -->
+  <section class="view" id="view-ai">
+    <div class="page-head">
+      <div class="wrap">
+        <span class="eyebrow">KARPLAK AI LAB · نسخه نمایشی</span>
+        <h1>دستیارهای هوشمند واردات خودرو</h1>
+        <p>این دستیارها با قواعد ساده و داده‌های همین سایت کار می‌کنند؛ اتصال مدل واقعی در آینده انجام می‌شود.</p>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="ai-grid">
+        <article class="ai-card">
+          <header class="ai-head"><h2>دستیار خریدار</h2><span class="tag">Demo</span></header>
+          <p class="hint">درخواست را با زبان طبیعی بنویسید تا به فیلتر بازار جهانی تبدیل شود.</p>
+          <form id="aiBuyerForm" class="file-note-form">
+            <input class="input" id="aiBuyerQuery" type="text" placeholder="مثال: لندکروزر سفید ۲۰۲۰ بدون رنگ، حداکثر ۷۰۰۰۰ دلار">
+            <button type="submit" class="btn btn-gold btn-sm">جست‌وجو</button>
+          </form>
+          <div class="ai-out" id="aiBuyerOut"><p class="hint">هنوز چیزی جست‌وجو نشده است.</p></div>
+        </article>
+
+        <article class="ai-card">
+          <header class="ai-head"><h2>دستیار امکان واردات</h2><span class="tag">Demo</span></header>
+          <p class="hint">بررسی اولیه بر پایه سال ساخت، حجم موتور، سوخت و کشور مبدأ؛ جایگزین نظر رسمی نیست.</p>
+          <form id="aiAdvisorForm">
+            <div class="grid grid--2">
+              <div class="field"><label for="aiMake">برند</label><input class="input" id="aiMake" type="text" placeholder="تویوتا"></div>
+              <div class="field"><label for="aiYear">سال ساخت</label><input class="input" id="aiYear" type="text" inputmode="numeric" placeholder="۲۰۲۲"></div>
+              <div class="field"><label for="aiCc">حجم موتور (سی‌سی)</label><input class="input" id="aiCc" type="text" inputmode="numeric" placeholder="2500"></div>
+              <div class="field"><label for="aiFuel">نوع سوخت</label>
+                <select class="input" id="aiFuel"><option>بنزینی</option><option>هیبرید</option><option>هیبرید برقی (PHEV)</option><option>تمام‌برقی</option><option>دیزلی</option></select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-gold btn-sm">بررسی اولیه</button>
+          </form>
+          <div class="ai-out" id="aiAdvisorOut"></div>
+        </article>
+
+        <article class="ai-card">
+          <header class="ai-head"><h2>دستیار هزینه</h2><span class="tag">Demo</span></header>
+          <p class="hint">هزینه تمام‌شده با فرضیات و عدم قطعیت‌ها.</p>
+          <div class="ai-out" id="aiCostOut"><p class="hint">یک خودرو را از بازار جهانی انتخاب کنید یا مستقیم به استعلام قیمت بروید.</p></div>
+          <a class="btn btn-ghost btn-sm" href="#/quote">رفتن به استعلام قیمت</a>
+        </article>
+
+        <article class="ai-card">
+          <header class="ai-head"><h2>دستیار تجارت</h2><span class="tag">Demo</span></header>
+          <p class="hint">متن درخواست قیمت و مکاتبه با فروشنده خارجی را آماده می‌کند.</p>
+          <form id="aiTradeForm">
+            <div class="grid grid--2">
+              <div class="field"><label for="aiTradeCar">خودرو</label><input class="input" id="aiTradeCar" type="text" placeholder="Land Cruiser 300 2026"></div>
+              <div class="field"><label for="aiTradePort">بندر خروج</label><input class="input" id="aiTradePort" type="text" placeholder="Jebel Ali"></div>
+            </div>
+            <button type="submit" class="btn btn-gold btn-sm">ساخت متن</button>
+          </form>
+          <div class="ai-out" id="aiTradeOut"></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== GOV SANDBOX ==================== -->
+  <section class="view" id="view-gov">
+    <div class="page-head">
+      <div class="wrap">
+        <span class="eyebrow">Government Integration Sandbox</span>
+        <h1>اتصال آزمایشی به سازمان‌ها</h1>
+        <p>این بخش فقط محیط تمرینی است؛ هیچ اتصال واقعی، مجوز یا تأییدیه‌ای در کار نیست.</p>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="origin-note">همه پاسخ‌های این بخش شبیه‌سازی‌شده و برچسب «نمونه» دارند. کارپلاک جایگزین سامانه‌های رسمی نیست.</div>
+      <div class="global-grid" id="govResults"></div>
+      <section class="block">
+        <header class="block-head"><h2>سوابق تبادل داده (نمونه)</h2><p>هر درخواست آزمایشی با تاریخ در همین مرورگر ثبت می‌شود.</p></header>
+        <div class="mini-list" id="govLog"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ==================== DASHBOARD ==================== -->
+  <section class="view" id="view-dash">
+    <div class="page-head">
+      <div class="wrap">
+        <span class="eyebrow">داشبورد</span>
+        <h1>داشبورد نقش‌ها</h1>
+        <p>نقش را عوض کنید تا ببینید هر گروه چه می‌بیند: خریدار، فروشنده، کارگزار گمرکی، استاندارد، راهور و مدیر.</p>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="filter-row">
+        <select class="input" id="dashRole"></select>
+        <span class="hint" id="dashRoleHint"></span>
+      </div>
+      <div class="file-stats" id="dashKpis"></div>
+      <div id="dashPanel"></div>
     </div>
   </section>
 

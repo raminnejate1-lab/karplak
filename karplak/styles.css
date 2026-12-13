@@ -1035,3 +1035,88 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
   .file-head h2,.file-head .order-code{color:#000!important}
   .card,.file-stats > div{box-shadow:none}
 }
+
+
+
+/* ============ بازار جهانی خودرو ============ */
+.market-toolbar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:.7rem}
+.market-toolbar .input{flex:1 1 180px}
+.market-toolbar #gSearch{flex:2 1 240px}
+.global-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}
+.gcard{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);overflow:hidden;display:flex;flex-direction:column;
+  transition:transform .18s ease,box-shadow .18s ease;
+}
+.gcard:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.gcard-media{
+  position:relative;background:linear-gradient(150deg,#0f1d30,#22405f);
+  padding:1.1rem 1.1rem .5rem;
+}
+.gcard-car{width:100%;height:auto;max-height:110px}
+.gcard-flag{
+  position:absolute;inset-block-start:.7rem;inset-inline-start:.8rem;
+  font-size:.7rem;font-weight:700;color:#fff;background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:.12rem .55rem;
+}
+.gcard-year{
+  position:absolute;inset-block-start:.7rem;inset-inline-end:.8rem;
+  font-size:.72rem;font-weight:800;color:#231803;background:var(--gold-2);
+  border-radius:999px;padding:.12rem .55rem;
+}
+.gcard-body{padding:1rem;display:flex;flex-direction:column;gap:.45rem}
+
+.trust-row{display:flex;flex-wrap:wrap;gap:.35rem}
+.trust-pill{
+  font-size:.7rem;font-weight:700;border-radius:999px;padding:.15rem .55rem;
+  background:#f1f4fa;color:#8794a7;border:1px dashed #dfe5f0;
+}
+.trust-pill.is-on{background:#e7f5f1;color:#0f6b60;border-color:#cbe9e2;border-style:solid}
+
+.carhero{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:1.2rem;flex-wrap:wrap;
+  background:linear-gradient(150deg,#0f1d30,#1d3350);color:#fff;
+  border-radius:22px;padding:1.5rem;box-shadow:var(--shadow);margin-bottom:1.4rem;
+}
+.carhero h1{color:#fff;margin:.2rem 0 .3rem}
+.carhero .muted{color:rgba(255,255,255,.66);margin:0 0 .4rem;font-size:.86rem}
+.car-price{font-size:1.4rem;font-weight:800;color:var(--gold-2);margin:0}
+.carhero-actions{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.carhero-actions .btn-ghost,.carhero-actions .mini-btn{
+  background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.24);color:#fff;
+}
+.carhero .eyebrow{margin-bottom:.5rem}
+.file-sub{font-size:.9rem;margin:1rem 0 .4rem}
+
+/* ============ بازار خدمات ============ */
+.gcard--org .gcard-body{padding-top:1.1rem}
+
+/* ============ آزمایشگاه AI ============ */
+.ai-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}
+.ai-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:1.15rem;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:.5rem;
+}
+.ai-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.ai-head h2{font-size:1rem;margin:0}
+.ai-card .btn{align-self:flex-start;margin-top:.2rem}
+.ai-out{display:grid;gap:.5rem;margin-top:.3rem}
+.ai-block h3{font-size:.85rem;margin:.2rem 0 .25rem;color:var(--ink-2)}
+.ai-block .bullet-list li{font-size:.82rem}
+.draft{
+  background:#0f1d30;color:#e8eef7;border-radius:12px;padding:.8rem;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.76rem;
+  line-height:1.7;white-space:pre-wrap;direction:ltr;overflow-x:auto;margin:0;
+}
+
+/* ============ Sandbox سازمان‌ها ============ */
+.origin-note{
+  font-size:.84rem;font-weight:700;color:#6b5218;background:var(--gold-soft);
+  border:1px solid #ecd6aa;border-radius:12px;padding:.6rem .85rem;margin-bottom:1rem;
+}
+
+@media (max-width:900px){
+  .global-grid,.ai-grid{grid-template-columns:1fr}
+  .carhero{padding:1.1rem}
+  .market-toolbar .input{flex:1 1 100%}
+}

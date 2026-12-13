@@ -3915,7 +3915,7 @@ function initMarket() {
 }
 
 /* ==================== مسیریابی ==================== */
-const ROUTES = ['home', 'quote', 'order', 'plates', 'market', 'route', 'track', 'file', 'marketing', 'about', 'admin'];
+const ROUTES = ['home', 'global', 'car', 'quote', 'order', 'plates', 'market', 'services', 'route', 'track', 'file', 'ai', 'gov', 'dash', 'marketing', 'about', 'admin'];
 
 function navigate() {
   const raw = String(location.hash || '').replace(/^#\/?/, '').split('?')[0];
@@ -3932,6 +3932,11 @@ function navigate() {
 
   if (name === 'admin') renderAdmin();
   if (name === 'file') renderFile();
+  if (name === 'global') renderGlobal();
+  if (name === 'car') renderCarView();
+  if (name === 'services') renderServices();
+  if (name === 'gov') renderGov();
+  if (name === 'dash') renderDash();
   if (name === 'market') renderMarketPage();
   window.scrollTo({ top: 0, behavior: 'auto' });
 }
@@ -3948,6 +3953,11 @@ function init() {
   initQuote();
   initTrack();
   initFile();
+  initGlobal();
+  initServices();
+  initAi();
+  initGov();
+  initDash();
   initEstimator();
   initContact();
   initAdmin();
@@ -3964,4 +3974,857 @@ if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', init);
 } else {
   init();
+}
+
+
+
+/* ==================== بازار جهانی، خدمات، AI، Sandbox، داشبورد ==================== */
+const K_FAV = 'plakiran.favs';
+const K_SERVICE_REQ = 'plakiran.servreq';
+const K_GOV_LOG = 'plakiran.govlog';
+const K_ROLE = 'plakiran.role';
+
+const SELLERS = [
+  { id: 's1', name: 'الفجیره موتورز', country: 'امارات', city: 'دبی', rating: 4.6, deals: 128, verified: true, license: 'نمایشگاه RTA-8841' },
+  { id: 's2', name: 'الشرق للتصدير', country: 'امارات', city: 'شارجه', rating: 4.3, deals: 74, verified: true, license: 'گواهی صادرات ۴۴۲۱' },
+  { id: 's3', name: 'Guangzhou Auto Trade', country: 'چین', city: 'گوانگژو', rating: 4.1, deals: 210, verified: false, license: 'در انتظار بررسی' },
+  { id: 's4', name: 'Shanghai Motors', country: 'چین', city: 'شانگهای', rating: 4.4, deals: 165, verified: true, license: 'مجوز صادرات چین ۹۰۲۱' },
+  { id: 's5', name: 'Hamburg Auto Export', country: 'آلمان', city: 'هامبورگ', rating: 4.7, deals: 96, verified: true, license: 'Händler-Nr. 4421' },
+  { id: 's6', name: 'Yokohama Trading', country: 'ژاپن', city: 'یوکوهاما', rating: 4.5, deals: 143, verified: true, license: 'USS-88213' },
+  { id: 's7', name: 'Busan Car Line', country: 'کره جنوبی', city: 'بوسان', rating: 4.2, deals: 88, verified: false, license: 'در انتظار بررسی' },
+  { id: 's8', name: 'İstanbul Oto Export', country: 'ترکیه', city: 'استانبول', rating: 4.0, deals: 52, verified: true, license: 'İhracat 7712' }
+];
+
+const GLOBAL_CARS = [
+  { id: 'gc1', brand: 'تویوتا', model: 'لندکروزر ۳۰۰', year: '۲۰۲۶', cc: 3500, fuel: 'بنزینی', mileage: '0', color: 'سفید', price: 71000, country: 'امارات', city: 'دبی', seller: 's1', vin: 'JTEBH9FJ0PK120011', paint: 'بدون رنگ', accident: 'بدون تصادف', status: 'آماده صادرات', trust: { declared: true, checked: true, verified: false } },
+  { id: 'gc2', brand: 'تویوتا', model: 'لندکروزر ۳۰۰', year: '۲۰۲۳', cc: 3500, fuel: 'بنزینی', mileage: '42000', color: 'سفید', price: 58000, country: 'امارات', city: 'شارجه', seller: 's2', vin: 'JTEBH9FJ0PK550042', paint: 'بدون رنگ', accident: 'بدون تصادف', status: 'آماده صادرات', trust: { declared: true, checked: true, verified: true } },
+  { id: 'gc3', brand: 'تویوتا', model: 'لندکروزر پرادو ۲۵۰', year: '۲۰۲۶', cc: 2400, fuel: 'هیبرید', mileage: '0', color: 'نقره‌ای', price: 48000, country: 'امارات', city: 'دبی', seller: 's1', vin: 'JTEBU3FS0RK120088', paint: 'بدون رنگ', accident: 'بدون تصادف', status: 'آماده صادرات', trust: { declared: true, checked: true, verified: false } },
+  { id: 'gc4', brand: 'لکسوس', model: 'LX ۶۰۰', year: '۲۰۲۵', cc: 3500, fuel: 'بنزینی', mileage: '18000', color: 'مشکی', price: 92000, country: 'امارات', city: 'ابوظبی', seller: 's2', vin: 'JTJHY00W0R4210099', paint: 'بدون رنگ', accident: 'بدون تصادف', status: 'مدارک ناقص', trust: { declared: true, checked: true, verified: false } },
+  { id: 'gc5', brand: 'بی‌وای‌دی', model: 'سونگ پلاس', year: '۲۰۲۶', cc: 1500, fuel: 'هیبرید برقی (PHEV)', mileage: '0', color: 'سفید', price: 19000, country: 'چین', city: 'گوانگژو', seller: 's3', vin: 'LGXC76C40RQ009221', paint: 'بدون رنگ', accident: 'بدون تصادف', status: 'آماده صادرات', trust: { declared: true, checked: false, verified: false } },
+  { id: 'gc6', brand: 'چری', model: 'تیگو ۸ پرو', year: '۲۰۲۶', cc: 1600, fuel: 'بنزینی', mileage: '0', color: 'خاکستری', price: 17000, country: 'چین', city: 'شانگهای', seller: 's4', vin: 'LVVDB21B0RD110442', paint: 'بدون رنگ', accident: 'بدون تصادف', status: 'آماده صادرات', trust: { declared: true, checked: true, verified: true } },
+  { id: 'gc7', brand: 'جیلی', model: 'کولری', year: '۲۰۲۶', cc: 1500, fuel: 'بنزینی', mileage: '0', color: 'آبی', price: 14000, country: 'چین', city: 'گوانگژو', seller: 's3', vin: 'L6T7824Z0RN009911', paint: 'بدون رنگ', accident: 'بدون تصادف', status: 'در انتظار بازرسی', trust: { declared: true, checked: false, verified: false } },
+  { id: 'gc8', brand: 'بی‌ام‌و', model: 'X5', year: '۲۰۲۵', cc: 3000, fuel: 'بنزینی', mileage: '26000', color: 'مشکی', price: 76000, country: 'آلمان', city: 'هامبورگ', seller: 's5', vin: 'WBAJV210X0L220771', paint: 'بدون رنگ', accident: 'بدون تصادف', status: 'آماده صادرات', trust: { declared: true, checked: true, verified: true } },
+  { id: 'gc9', brand: 'مرسدس بنز', model: 'GLE', year: '۲۰۲۵', cc: 3000, fuel: 'بنزینی', mileage: '31000', color: 'سفید', price: 72000, country: 'آلمان', city: 'هامبورگ', seller: 's5', vin: 'WDC1671200A991221', paint: 'بدون رنگ', accident: 'بدون تصادف', status: 'آماده صادرات', trust: { declared: true, checked: true, verified: false } },
+  { id: 'gc10', brand: 'فولکس‌واگن', model: 'تیگوان', year: '۲۰۲۵', cc: 2000, fuel: 'بنزینی', mileage: '22000', color: 'آبی', price: 30000, country: 'آلمان', city: 'هامبورگ', seller: 's5', vin: 'WVGZZZ5NZ0W440012', paint: 'بدون رنگ', accident: 'بدون تصادف', status: 'در انتظار بازرسی', trust: { declared: true, checked: false, verified: false } },
+  { id: 'gc11', brand: 'تویوتا', model: 'کمری هیبرید', year: '۲۰۲۶', cc: 2500, fuel: 'هیبرید', mileage: '0', color: 'سفید', price: 27000, country: 'ژاپن', city: 'یوکوهاما', seller: 's6', vin: 'JTNBE46K0R3001188', paint: 'بدون رنگ', accident: 'بدون تصادف', status: 'آماده صادرات', trust: { declared: true, checked: true, verified: true } },
+  { id: 'gc12', brand: 'لکسوس', model: 'ES ۲۵۰', year: '۲۰۲۵', cc: 2500, fuel: 'هیبرید', mileage: '15000', color: 'مشکی', price: 44000, country: 'ژاپن', city: 'یوکوهاما', seller: 's6', vin: 'JTHBK1GG0R2100991', paint: 'بدون رنگ', accident: 'بدون تصادف', status: 'آماده صادرات', trust: { declared: true, checked: true, verified: false } },
+  { id: 'gc13', brand: 'هیوندای', model: 'سانتافه', year: '۲۰۲۶', cc: 2500, fuel: 'بنزینی', mileage: '0', color: 'سفید', price: 30000, country: 'کره جنوبی', city: 'بوسان', seller: 's7', vin: 'KMHSU81X0RU220771', paint: 'بدون رنگ', accident: 'بدون تصادف', status: 'آماده صادرات', trust: { declared: true, checked: false, verified: false } },
+  { id: 'gc14', brand: 'کیا', model: 'اسپورتیج', year: '۲۰۲۵', cc: 2000, fuel: 'بنزینی', mileage: '12000', color: 'خاکستری', price: 21000, country: 'ترکیه', city: 'استانبول', seller: 's8', vin: 'KNAPB81ABRK110099', paint: 'یک لکه رنگ', accident: 'بدون تصادف', status: 'آماده صادرات', trust: { declared: true, checked: false, verified: false } }
+];
+
+const PROVIDERS = [
+  { id: 'p1', name: 'بازرسی فنی خلیج', role: 'کارشناس خودرو', country: 'امارات', city: 'دبی', rating: 4.7, tariff: 'از ۱۵۰ دلار', services: 'بازرسی ۱۵۰ نقطه‌ای، گزارش تصویری و کنترل شاسی' },
+  { id: 'p2', name: 'Iran Standard Desk', role: 'متخصص استاندارد', country: 'ایران', city: 'تهران', rating: 4.4, tariff: 'از ۹۰ دلار', services: 'کنترل مدارک استاندارد و پیگیری تأییدیه' },
+  { id: 'p3', name: 'هرمز ترخیص', role: 'کارگزار گمرکی', country: 'ایران', city: 'بندرعباس', rating: 4.8, tariff: '۱٪ ارزش گمرکی', services: 'اظهار، ارزیابی، ترخیص و انبار گمرک' },
+  { id: 'p4', name: 'خلیج فارس لجستیک', role: 'شرکت حمل‌ونقل', country: 'ایران', city: 'بندرعباس', rating: 4.5, tariff: 'از ۶۰۰ دلار', services: 'تریلی، کفی و حمل از بندر به سراسر کشور' },
+  { id: 'p5', name: 'Ocean Line', role: 'شرکت حمل‌ونقل', country: 'امارات', city: 'جبل علی', rating: 4.6, tariff: 'از ۹۰۰ دلار', services: 'رو-رو هفتگی و کانتینر ۴۰ فوت' },
+  { id: 'p6', name: 'Gulf Insurance', role: 'شرکت بیمه', country: 'امارات', city: 'دبی', rating: 4.3, tariff: '۰٫۴٪ ارزش خودرو', services: 'بیمه محموله و بیمهنامه بین‌المللی' },
+  { id: 'p7', name: 'بازرسی ژاپن (JEVIC)', role: 'کارشناس خودرو', country: 'ژاپن', city: 'یوکوهاما', rating: 4.8, tariff: 'از ۲۰۰ دلار', services: 'بازرسی و گزارش رسمی خودروهای ژاپنی' },
+  { id: 'p8', name: 'Shanghai Inspection', role: 'کارشناس خودرو', country: 'چین', city: 'شانگهای', rating: 4.2, tariff: 'از ۱۲۰ دلار', services: 'بازرسی خودرو و کنترل مدارک صادرات' },
+  { id: 'p9', name: 'آنکارا ترانزیت', role: 'شرکت حمل‌ونقل', country: 'ترکیه', city: 'استانبول', rating: 4.1, tariff: 'از ۷۰۰ دلار', services: 'حمل زمینی از بازرگان و رازی' },
+  { id: 'p10', name: 'تحویل خودرو آرام', role: 'ارائه‌دهنده تحویل', country: 'ایران', city: 'تهران', rating: 4.5, tariff: 'از ۵۰ دلار', services: 'تحویل در محل، صورتجلسه و تصاویر تحویل' }
+];
+
+const ORGS = [
+  { id: 'org1', name: 'وزارت صمت', service: 'ثبت سفارش و مجوز واردات', auth: 'احراز هویت سازمانی', data: 'شماره ثبت سفارش، مشخصات خودرو', status: 'sandbox', note: 'فقط نمونه؛ بدون اتصال واقعی.' },
+  { id: 'org2', name: 'گمرک ایران', service: 'اظهارنامه، ارزش گمرکی و ترخیص', auth: 'کلید سازمانی', data: 'اظهارنامه، ارزش، ترخیصیه', status: 'sandbox', note: 'ارسال اظهارنامه واقعی نیازمند مجوز است.' },
+  { id: 'org3', name: 'سازمان ملی استاندارد', service: 'تأییدیه فنی و استاندارد', auth: 'کلید سازمانی', data: 'مشخصات فنی، گزارش کارشناسی', status: 'sandbox', note: 'تأییدیه رسمی فقط از سامانه استاندارد.' },
+  { id: 'org4', name: 'راهور ناجا', service: 'شماره‌گذاری و پلاک', auth: 'احراز هویت', data: 'پرونده راهور، نوبت بازدید', status: 'sandbox', note: 'هیچ شماره پلاکی ساخته نمی‌شود.' },
+  { id: 'org5', name: 'مناطق آزاد', service: 'کارت و مجوز تردد', auth: 'کلید سازمانی', data: 'کارت منطقه، مجوز تردد', status: 'sandbox', note: 'فقط محیط تمرینی.' },
+  { id: 'org6', name: 'سازمان بنادر (PMO)', service: 'قبض انبار و خروج بندر', auth: 'کلید سازمانی', data: 'قبض انبار، تاریخ تخلیه', status: 'sandbox', note: 'اطلاعات بندری نمونه است.' },
+  { id: 'org7', name: 'سازمان مالیاتی', service: 'پرداخت حقوق ورودی و مالیات', auth: 'احراز هویت', data: 'مبلغ، شناسه پرداخت', status: 'off', note: 'اتصال برقرار نیست؛ فقط تعریف شده است.' }
+];
+
+const ROLE_LIST = [
+  { key: 'buyer', name: 'خریدار', hint: 'جست‌وجو، درخواست خرید و پیگیری پرونده' },
+  { key: 'seller', name: 'فروشنده خارجی', hint: 'آگهی خودرو، پیشنهاد قیمت و پاسخ به درخواست' },
+  { key: 'customs', name: 'کارگزار گمرکی', hint: 'پرونده گمرکی، ارزیابی و ترخیص' },
+  { key: 'standard', name: 'متخصص استاندارد', hint: 'مدارک استاندارد و تأییدیه' },
+  { key: 'rahvar', name: 'راهور', hint: 'بازدید، نتیجه و شماره‌گذاری' },
+  { key: 'admin', name: 'مدیر کارپلاک', hint: 'همه پرونده‌ها، گزارش‌ها و مدیریت' }
+];
+
+const globalState = { q: '', country: '', brand: '', year: '', sort: 'new' };
+const serviceState = { role: '' };
+
+function hashParam(name) {
+  const raw = String(location.hash || '');
+  const q = raw.indexOf('?');
+  if (q < 0) return '';
+
+  const parts = raw.slice(q + 1).split('&');
+  for (let i = 0; i < parts.length; i += 1) {
+    const pair = parts[i].split('=');
+    if (pair[0] !== name) continue;
+    try { return decodeURIComponent(pair[1] || ''); } catch (e) { return pair[1] || ''; }
+  }
+  return '';
+}
+
+function isFav(id) {
+  return DB.get(K_FAV, []).indexOf(id) >= 0;
+}
+
+function toggleFav(id) {
+  const all = DB.get(K_FAV, []);
+  const index = all.indexOf(id);
+  if (index >= 0) all.splice(index, 1); else all.push(id);
+  DB.set(K_FAV, all);
+  return index < 0;
+}
+
+function sellerName(id) {
+  const s = SELLERS.find((x) => x.id === id);
+  return s ? s.name : 'فروشنده';
+}
+
+function trustBadgesHtml(t) {
+  const rows = [
+    ['اعلام فروشنده', Boolean(t && t.declared)],
+    ['بررسی مدارک', Boolean(t && t.checked)],
+    ['تأیید مرجع', Boolean(t && t.verified)]
+  ];
+  return `<div class="trust-row">${rows
+    .map(([label, on]) => `<span class="trust-pill${on ? ' is-on' : ''}">${esc(label)}</span>`)
+    .join('')}</div>`;
+}
+
+function globalFiltered() {
+  const q = normText(globalState.q);
+
+  const list = GLOBAL_CARS.filter((c) => {
+    const hay = normText([c.brand, c.model, c.country, c.city, c.fuel].join(' '));
+    if (q && hay.indexOf(q) < 0) return false;
+    if (globalState.country && c.country !== globalState.country) return false;
+    if (globalState.brand && c.brand !== globalState.brand) return false;
+    if (globalState.year && c.year !== globalState.year) return false;
+    return true;
+  });
+
+  if (globalState.sort === 'cheap') list.sort((a, b) => a.price - b.price);
+  else if (globalState.sort === 'expensive') list.sort((a, b) => b.price - a.price);
+  else list.sort((a, b) => num(b.year) - num(a.year));
+
+  return list;
+}
+
+function globalCardHtml(car) {
+  const fav = isFav('car:' + car.id);
+  return `
+    <article class="gcard">
+      <div class="gcard-media">
+        <span class="gcard-flag">${esc(car.country)}</span>
+        <span class="gcard-year">${esc(car.year)}</span>
+        <svg viewBox="0 0 200 90" aria-hidden="true" class="gcard-car">
+          <path d="M22 66 L22 54 Q22 47 30 46 L52 43 L66 30 Q70 26 78 26 L138 26 Q146 26 150 31 L166 45 L180 49 Q186 50 186 58 L186 66 Z" fill="rgba(255,255,255,.94)"/>
+          <rect x="86" y="58" width="28" height="9" rx="2" fill="#0b1424"/>
+          <circle cx="58" cy="66" r="12" fill="#0b1424"/><circle cx="58" cy="66" r="5" fill="#e8eef7"/>
+          <circle cx="152" cy="66" r="12" fill="#0b1424"/><circle cx="152" cy="66" r="5" fill="#e8eef7"/>
+        </svg>
+      </div>
+      <div class="gcard-body">
+        <div class="car-head">
+          <h3>${esc(car.brand)} ${esc(car.model)}</h3>
+          <span class="tag">${esc(car.status)}</span>
+        </div>
+        <p class="car-line">${esc(car.city)} · ${car.mileage === '0' ? 'صفر کیلومتر' : fa(car.mileage) + ' کیلومتر'} · ${esc(car.fuel)} · ${car.cc ? fa(car.cc) + ' سی‌سی' : 'برقی'}</p>
+        <dl class="car-meta">
+          <div><dt>رنگ / بدنه</dt><dd>${esc(car.color)} · ${esc(car.paint)}</dd></div>
+          <div><dt>وضعیت</dt><dd>${esc(car.accident)}</dd></div>
+          <div><dt>فروشنده</dt><dd>${esc(sellerName(car.seller))}</dd></div>
+          <div><dt>قیمت</dt><dd>${money(car.price)} دلار</dd></div>
+        </dl>
+        ${trustBadgesHtml(car.trust)}
+        <div class="member-actions">
+          <a class="btn btn-gold btn-sm" href="#/car?id=${encodeURIComponent(car.id)}">جزئیات و درخواست</a>
+          <button type="button" class="mini-btn${fav ? ' mini-btn--gold' : ''}" data-fav="${esc(car.id)}">${fav ? 'ذخیره‌شده' : 'ذخیره'}</button>
+        </div>
+      </div>
+    </article>`;
+}
+
+function renderGlobal() {
+  const box = $('#gResults');
+  if (!box) return;
+
+  const countrySel = $('#gCountry');
+  const brandSel = $('#gBrand');
+  const yearSel = $('#gYear');
+
+  if (countrySel && countrySel.options.length <= 1) {
+    const countries = [];
+    const brands = [];
+    const years = [];
+    GLOBAL_CARS.forEach((c) => {
+      if (countries.indexOf(c.country) < 0) countries.push(c.country);
+      if (brands.indexOf(c.brand) < 0) brands.push(c.brand);
+      if (years.indexOf(c.year) < 0) years.push(c.year);
+    });
+    years.sort((a, b) => num(b) - num(a));
+    setOptions(countrySel, countries, 'همه کشورها', '');
+    setOptions(brandSel, brands, 'همه برندها', '');
+    setOptions(yearSel, years, 'همه سال‌ها', '');
+  }
+
+  const list = globalFiltered();
+  const count = $('#gCount');
+  if (count) count.textContent = fa(list.length) + ' خودرو در بازار جهانی · همه داده‌ها نمونه آزمایشی است';
+
+  box.innerHTML = list.length
+    ? list.map(globalCardHtml).join('')
+    : '<p class="empty-state">خودرویی با این فیلتر پیدا نشد؛ فیلترها را ساده‌تر کنید.</p>';
+}
+
+function purchaseFromListing(carId) {
+  const car = GLOBAL_CARS.find((c) => c.id === carId);
+  if (!car) return;
+
+  const order = {
+    code: makeCode(),
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    stage: 0,
+    source: 'market',
+    listingId: car.id,
+    data: {
+      make: car.brand,
+      model: car.model + ' ' + car.year,
+      year: toLatin(car.year),
+      engineCc: car.cc ? toLatin(String(car.cc)) : '',
+      fuelType: car.fuel,
+      vin: car.vin,
+      originCountry: car.country,
+      originCity: car.city,
+      plateTypeLabel: 'در انتظار انتخاب',
+      customerName: '',
+      phone: ''
+    }
+  };
+
+  const all = DB.get(K.orders, []);
+  all.unshift(order);
+  DB.set(K.orders, all);
+
+  const f = fileOf(order);
+  f.notes.unshift({ at: new Date().toISOString(), text: 'درخواست خرید از بازار جهانی برای ' + car.brand + ' ' + car.model });
+  fileAudit(order, 'درخواست خرید', 'فروشنده: ' + sellerName(car.seller) + ' · قیمت اعلامی: ' + car.price + ' دلار');
+  saveFileOrder(order);
+
+  toast('درخواست خرید ثبت شد؛ کد پرونده ' + order.code, 'ok');
+  location.hash = '#/file?code=' + encodeURIComponent(order.code);
+}
+
+function renderCarView() {
+  const box = $('#carWrap');
+  if (!box) return;
+
+  const id = hashParam('id');
+  const car = GLOBAL_CARS.find((c) => c.id === id);
+
+  if (!car) {
+    box.innerHTML = `
+      <div class="file-empty">
+        <h2>خودرو پیدا نشد</h2>
+        <p>این خودرو در بازار جهانی نیست. از فهرست بازار یک خودرو انتخاب کنید.</p>
+        <a class="btn btn-gold" href="#/global">بازگشت به بازار جهانی</a>
+      </div>`;
+    return;
+  }
+
+  const seller = SELLERS.find((s) => s.id === car.seller) || {};
+  const fav = isFav('car:' + car.id);
+  const docs = ['گواهی صادرات (Export Certificate)', 'گواهی مبدأ (Certificate of Origin)', 'فاکتور خرید یا پروفرما', 'بارنامه (B/L)'];
+
+  box.innerHTML = `
+    <div class="carhero">
+      <div>
+        <span class="eyebrow">${esc(car.country)} · ${esc(car.city)}</span>
+        <h1>${esc(car.brand)} ${esc(car.model)}</h1>
+        <p class="muted">${esc(car.year)} · ${esc(car.fuel)} · ${car.cc ? fa(car.cc) + ' سی‌سی' : 'برقی'} · ${esc(car.paint)} · ${esc(car.accident)}</p>
+        <p class="car-price">${money(car.price)} دلار</p>
+      </div>
+      <div class="carhero-actions">
+        <button type="button" class="btn btn-gold" data-buy="${esc(car.id)}">درخواست خرید و ایجاد پرونده</button>
+        <button type="button" class="mini-btn${fav ? ' mini-btn--gold' : ''}" data-fav="${esc(car.id)}">${fav ? 'در علاقه‌مندی‌ها' : 'ذخیره در علاقه‌مندی‌ها'}</button>
+        <a class="mini-btn" href="#/quote">محاسبه هزینه تمام‌شده</a>
+        <a class="mini-btn" href="#/services">درخواست کارشناسی</a>
+      </div>
+    </div>
+
+    <div class="file-grid">
+      <section class="block">
+        <header class="block-head"><h2>مشخصات خودرو</h2><p>سه سطح اطلاعات: اعلام‌شده، بررسی‌شده، تأییدشده.</p></header>
+        <dl class="spec-list spec-list--light">
+          <div><dt>شاسی (VIN)</dt><dd dir="ltr">${esc(car.vin)}</dd></div>
+          <div><dt>سال ساخت</dt><dd>${esc(car.year)}</dd></div>
+          <div><dt>حجم موتور</dt><dd>${car.cc ? fa(car.cc) + ' سی‌سی' : 'برقی'}</dd></div>
+          <div><dt>سوخت</dt><dd>${esc(car.fuel)}</dd></div>
+          <div><dt>کارکرد</dt><dd>${fa(car.mileage)} کیلومتر</dd></div>
+          <div><dt>رنگ</dt><dd>${esc(car.color)}</dd></div>
+          <div><dt>وضعیت رنگ</dt><dd>${esc(car.paint)}</dd></div>
+          <div><dt>وضعیت تصادف</dt><dd>${esc(car.accident)}</dd></div>
+          <div><dt>وضعیت صادرات</dt><dd>${esc(car.status)}</dd></div>
+        </dl>
+        ${trustBadgesHtml(car.trust)}
+      </section>
+
+      <section class="block">
+        <header class="block-head"><h2>فروشنده</h2><p>مجوز اعلام‌شده و سابقه فروشنده؛ تأیید نهایی با مدارک.</p></header>
+        <dl class="spec-list spec-list--light">
+          <div><dt>نام</dt><dd>${esc(seller.name || '—')}</dd></div>
+          <div><dt>کشور / شهر</dt><dd>${esc((seller.country || '') + ' · ' + (seller.city || ''))}</dd></div>
+          <div><dt>مجوز اعلام‌شده</dt><dd>${esc(seller.license || '—')}</dd></div>
+          <div><dt>امتیاز</dt><dd>${fa(seller.rating || 0)} از ۵</dd></div>
+          <div><dt>معاملات</dt><dd>${fa(seller.deals || 0)}</dd></div>
+          <div><dt>وضعیت بررسی</dt><dd>${seller.verified ? 'مدارک بررسی شده' : 'در انتظار بررسی'}</dd></div>
+        </dl>
+        <h3 class="file-sub">مدارک مورد انتظار</h3>
+        <ul class="bullet-list">${docs.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>
+      </section>
+    </div>`;
+}
+
+function providerCardHtml(p) {
+  return `
+    <article class="gcard gcard--org">
+      <div class="gcard-body">
+        <div class="car-head">
+          <h3>${esc(p.name)}</h3>
+          <span class="tag">${esc(p.role)}</span>
+        </div>
+        <p class="car-line">${esc(p.city)} · ${esc(p.country)} · امتیاز ${fa(p.rating)} از ۵</p>
+        <p class="member-services">${esc(p.services)}</p>
+        <dl class="car-meta">
+          <div><dt>تعرفه</dt><dd>${esc(p.tariff)}</dd></div>
+          <div><dt>محدوده فعالیت</dt><dd>${esc(p.country)} · ${esc(p.city)}</dd></div>
+        </dl>
+        <div class="member-actions">
+          <button type="button" class="mini-btn mini-btn--gold" data-request-service="${esc(p.id)}">درخواست پیشنهاد</button>
+        </div>
+      </div>
+    </article>`;
+}
+
+function renderServices() {
+  const chips = $('#serviceChips');
+  const list = $('#serviceResults');
+  if (!list) return;
+
+  const roles = [];
+  PROVIDERS.forEach((p) => { if (roles.indexOf(p.role) < 0) roles.push(p.role); });
+
+  if (chips) {
+    chips.innerHTML = ['همه'].concat(roles).map((r) => {
+      const value = r === 'همه' ? '' : r;
+      return `<button type="button" class="chip${serviceState.role === value ? ' is-active' : ''}" data-service-role="${esc(value)}">${esc(r)}</button>`;
+    }).join('');
+  }
+
+  list.innerHTML = PROVIDERS
+    .filter((p) => !serviceState.role || p.role === serviceState.role)
+    .map(providerCardHtml)
+    .join('');
+
+  renderServiceRequests();
+}
+
+function renderServiceRequests() {
+  const box = $('#serviceRequests');
+  if (!box) return;
+
+  const all = DB.get(K_SERVICE_REQ, []);
+  box.innerHTML = all.length
+    ? all.map((r) => `
+      <div class="mini-row">
+        <span><strong>${esc(r.provider)}</strong><br><small>${esc(r.service)} · وضعیت: ${esc(r.status)}</small></span>
+        <small class="muted">${faDate(r.at)}</small>
+      </div>`).join('')
+    : '<p class="hint">هنوز درخواستی ثبت نشده است.</p>';
+}
+
+function requestService(id) {
+  const p = PROVIDERS.find((x) => x.id === id);
+  if (!p) return;
+
+  const all = DB.get(K_SERVICE_REQ, []);
+  all.unshift({
+    id: 'sr-' + Date.now().toString(36),
+    at: new Date().toISOString(),
+    provider: p.name,
+    service: p.role,
+    status: 'در انتظار پیشنهاد (نمایشی)'
+  });
+  DB.set(K_SERVICE_REQ, all);
+  renderServiceRequests();
+  toast('درخواست پیشنهاد برای ' + p.name + ' ثبت شد', 'ok');
+}
+
+function aiBuyerSearch(text) {
+  const out = $('#aiBuyerOut');
+  if (!out) return;
+
+  const q = normText(text);
+  if (!q) {
+    out.innerHTML = '<p class="hint">درخواست را بنویسید.</p>';
+    return;
+  }
+
+  const numbers = (q.match(/\d{3,7}/g) || []).map((n) => Number(n));
+  const years = numbers.filter((n) => n >= 1990 && n <= 2035);
+  const budgets = numbers.filter((n) => n >= 5000);
+  const colors = ['سفید', 'مشکی', 'نقره', 'خاکستری', 'آبی', 'قرمز'].filter((c) => q.indexOf(c) >= 0);
+  const words = q.split(' ').filter((w) => w.length > 2);
+
+  const hits = GLOBAL_CARS.filter((c) => {
+    if (years.length && years.indexOf(Number(toLatin(c.year))) < 0) return false;
+    if (budgets.length && c.price > Math.max.apply(null, budgets)) return false;
+    if (colors.length && colors.indexOf(c.color) < 0) return false;
+
+    const hay = normText(c.brand + ' ' + c.model + ' ' + c.country);
+    return !words.length || words.some((w) => hay.indexOf(w) >= 0);
+  });
+
+  const filters = [];
+  if (years.length) filters.push('سال: ' + years.map(fa).join('، '));
+  if (budgets.length) filters.push('بودجه تا ' + money(Math.max.apply(null, budgets)) + ' دلار');
+  if (colors.length) filters.push('رنگ: ' + colors.join('، '));
+
+  out.innerHTML = `
+    <p class="hint">فیلترهای ساخته‌شده: ${esc(filters.join(' · ') || 'همه خودروهای بازار')}</p>
+    ${hits.length ? hits.slice(0, 4).map((c) => `
+      <div class="mini-row">
+        <span><strong>${esc(c.brand)} ${esc(c.model)}</strong><br><small>${esc(c.country)} · ${esc(c.year)} · ${money(c.price)} دلار</small></span>
+        <a class="mini-btn" href="#/car?id=${encodeURIComponent(c.id)}">جزئیات</a>
+      </div>`).join('') : '<p class="hint">خودرویی با این شرط پیدا نشد؛ شرط را ساده‌تر کنید.</p>'}`;
+}
+
+function aiAdvisorCheck() {
+  const out = $('#aiAdvisorOut');
+  if (!out) return;
+
+  const make = fieldValue('aiMake') || 'خودرو';
+  const year = num(fieldValue('aiYear'));
+  const cc = num(fieldValue('aiCc'));
+  const fuel = fieldValue('aiFuel');
+  const age = year ? new Date().getFullYear() - year : 0;
+
+  const checks = [];
+  if (!year) checks.push('سال ساخت وارد نشده است؛ بدون آن بررسی سن مجاز ممکن نیست.');
+  else if (age > 5) checks.push('سن خودرو بیش از ۵ سال است؛ مجاز بودن واردات باید با آخرین بخشنامه بررسی شود.');
+  else checks.push('سن خودرو در محدوده رایج واردات است (قاعده عمومی، نه تأیید رسمی).');
+
+  if (fuel.indexOf('برقی') >= 0) checks.push('خودروی برقی تعرفه و استاندارد جداگانه دارد و باید مصوبه روز بررسی شود.');
+  else if (cc > 2500) checks.push('حجم موتور بالای ۲۵۰۰ سی‌سی است؛ حقوق ورودی در بالاترین گروه است.');
+  else checks.push('حجم موتور ' + fa(cc || 0) + ' سی‌سی است؛ درصد تعرفه را در استعلام قیمت ببینید.');
+
+  const docs = [
+    'اظهارنامه و ترخیصیه گمرک ایران',
+    'گواهی صادرات و گواهی مبدأ',
+    'فاکتور خرید و بیمه‌نامه محموله',
+    'معاینه فنی و بیمه شخص ثالث',
+    'مجوز ثبت سفارش و تأییدیه استاندارد'
+  ];
+
+  const unknown = ['ارزش گمرکی نهایی', 'تأییدیه استاندارد', 'مجوز ثبت سفارش', 'نتیجه بازدید راهور'];
+
+  out.innerHTML = `
+    <div class="ai-block">
+      <h3>موارد قابل بررسی</h3>
+      <ul class="bullet-list">${checks.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
+    </div>
+    <div class="ai-block">
+      <h3>مدارک موردنیاز</h3>
+      <ul class="bullet-list">${docs.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>
+    </div>
+    <div class="ai-block">
+      <h3>موارد نامشخص</h3>
+      <ul class="bullet-list">${unknown.map((d) => `<li>${esc(d)} <span class="muted">— نیازمند اتصال آینده</span></li>`).join('')}</ul>
+    </div>
+    <p class="hint">بررسی عمومی برای ${esc(make)} · تاریخ: ${faDate(new Date().toISOString())} · جایگزین نظر رسمی گمرک، استاندارد و راهور نیست.</p>`;
+}
+
+function aiTradeDraft() {
+  const out = $('#aiTradeOut');
+  if (!out) return;
+
+  const car = fieldValue('aiTradeCar') || 'Vehicle';
+  const port = fieldValue('aiTradePort') || 'Jebel Ali';
+
+  const text = [
+    'Subject: Price request for ' + car,
+    '',
+    'Dear Sales Team,',
+    '',
+    'We are interested in purchasing the above vehicle for export to Iran.',
+    'Please confirm availability, model year, mileage, VIN, paint and accident history,',
+    'and send your best FOB price from ' + port + ' with the export certificate,',
+    'certificate of origin and a commercial invoice.',
+    '',
+    'Best regards,',
+    'KARPLAK Import Desk'
+  ].join('\n');
+
+  out.innerHTML = `
+    <pre class="draft">${esc(text)}</pre>
+    <button type="button" class="mini-btn mini-btn--gold" data-copy-draft="1">کپی متن</button>
+    <p class="hint">این متن پیش‌نویس است؛ پیش از ارسال، مشخصات و قیمت را کنترل کنید.</p>`;
+  out.dataset.draft = text;
+}
+
+function lastGovLog(orgName) {
+  const all = DB.get(K_GOV_LOG, []);
+  const row = all.find((r) => r.org === orgName);
+  return row ? faDate(row.at) : '';
+}
+
+function renderGov() {
+  const box = $('#govResults');
+  if (!box) return;
+
+  box.innerHTML = ORGS.map((o) => `
+    <article class="gcard gcard--org">
+      <div class="gcard-body">
+        <div class="car-head">
+          <h3>${esc(o.name)}</h3>
+          <span class="doc-badge ${o.status === 'sandbox' ? 'doc-badge--checked' : 'doc-badge--declared'}">${o.status === 'sandbox' ? 'Sandbox' : 'بدون اتصال'}</span>
+        </div>
+        <p class="car-line">${esc(o.service)}</p>
+        <dl class="car-meta">
+          <div><dt>احراز هویت</dt><dd>${esc(o.auth)}</dd></div>
+          <div><dt>داده قابل ارسال</dt><dd>${esc(o.data)}</dd></div>
+          <div><dt>آخرین تبادل</dt><dd>${esc(lastGovLog(o.name) || '—')}</dd></div>
+        </dl>
+        <p class="hint">${esc(o.note)}</p>
+        <div class="member-actions">
+          <button type="button" class="mini-btn${o.status === 'sandbox' ? ' mini-btn--gold' : ''}" data-gov-send="${esc(o.id)}"${o.status === 'sandbox' ? '' : ' disabled'}>درخواست آزمایشی</button>
+        </div>
+      </div>
+    </article>`).join('');
+
+  renderGovLog();
+}
+
+function renderGovLog() {
+  const box = $('#govLog');
+  if (!box) return;
+
+  const all = DB.get(K_GOV_LOG, []);
+  box.innerHTML = all.length
+    ? all.map((r) => `
+      <div class="mini-row">
+        <span><strong>${esc(r.org)}</strong><br><small>${esc(r.request)} → ${esc(r.response)}</small></span>
+        <small class="muted">${faDate(r.at)}</small>
+      </div>`).join('')
+    : '<p class="hint">هنوز درخواستی ارسال نشده است.</p>';
+}
+
+function sendGovRequest(id) {
+  const org = ORGS.find((o) => o.id === id);
+  if (!org) return;
+  if (org.status !== 'sandbox') {
+    toast('این سازمان در نسخه نمایشی متصل نیست', 'err');
+    return;
+  }
+
+  const all = DB.get(K_GOV_LOG, []);
+  all.unshift({
+    id: 'gov-' + Date.now().toString(36),
+    at: new Date().toISOString(),
+    org: org.name,
+    request: 'درخواست نمونه: ' + org.service,
+    response: 'پاسخ شبیه‌سازی‌شده: در صف بررسی (نمونه)'
+  });
+  DB.set(K_GOV_LOG, all);
+  renderGov();
+  toast('درخواست آزمایشی به ' + org.name + ' ارسال شد', 'ok');
+}
+
+function dashRole() {
+  return DB.get(K_ROLE, 'buyer');
+}
+
+function renderDash() {
+  const sel = $('#dashRole');
+  const role = dashRole();
+
+  if (sel) {
+    sel.innerHTML = ROLE_LIST.map((r) => `<option value="${esc(r.key)}">${esc(r.name)}</option>`).join('');
+    sel.value = role;
+  }
+
+  const hint = $('#dashRoleHint');
+  if (hint) {
+    const found = ROLE_LIST.find((r) => r.key === role);
+    hint.textContent = found ? found.hint : '';
+  }
+
+  renderDashKpis();
+  renderDashPanel();
+}
+
+function renderDashKpis() {
+  const box = $('#dashKpis');
+  if (!box) return;
+
+  const orders = DB.get(K.orders, []);
+  const files = orders.filter((o) => o.file && Array.isArray(o.file.docs));
+  const docsVerified = files.reduce((sum, o) => {
+    return sum + (o.file.docs || []).filter((d) => d.status === 'verified').length;
+  }, 0);
+  const active = orders.filter((o) => (o.stage || 0) < 4).length;
+  const services = DB.get(K_SERVICE_REQ, []);
+  const favs = DB.get(K_FAV, []);
+
+  box.innerHTML = `
+    <div><span>پرونده‌ها</span><strong>${fa(orders.length)}</strong><small>${fa(files.length)} با پرونده دیجیتال</small></div>
+    <div><span>معاملات فعال</span><strong>${fa(active)}</strong><small>مرحله خرید و صادرات</small></div>
+    <div><span>مدارک تأییدشده</span><strong>${fa(docsVerified)}</strong><small>از پرونده‌های همین مرورگر</small></div>
+    <div><span>درخواست خدمات</span><strong>${fa(services.length)}</strong><small>${fa(favs.length)} خودرو ذخیره‌شده</small></div>`;
+}
+
+function renderDashPanel() {
+  const box = $('#dashPanel');
+  if (!box) return;
+
+  const role = dashRole();
+  const orders = DB.get(K.orders, []);
+
+  const fileRows = (list) => list.length
+    ? list.slice(0, 8).map((o) => {
+      const d = o.data || {};
+      const stage = STAGES[o.stage || 0];
+      return `
+        <div class="mini-row">
+          <span><strong dir="ltr">${esc(o.code)}</strong><br><small>${esc([d.make, d.model].filter(Boolean).join(' ') || 'بدون خودرو')} · ${esc(stage ? stage.title : '—')}</small></span>
+          <a class="mini-btn" href="#/file?code=${encodeURIComponent(o.code)}">پرونده</a>
+        </div>`;
+    }).join('')
+    : '<p class="hint">پرونده‌ای در این مرحله نیست.</p>';
+
+  if (role === 'buyer') {
+    const favs = DB.get(K_FAV, []);
+    const cars = GLOBAL_CARS.filter((c) => favs.indexOf('car:' + c.id) >= 0);
+    box.innerHTML = `
+      <div class="file-grid">
+        <section class="block">
+          <header class="block-head"><h2>پرونده‌های من</h2><p>همه پرونده‌هایی که در این مرورگر ساخته شده‌اند.</p></header>
+          ${fileRows(orders)}
+        </section>
+        <section class="block">
+          <header class="block-head"><h2>علاقه‌مندی‌ها</h2><p>خودروهایی که در بازار جهانی ذخیره کرده‌اید.</p></header>
+          ${cars.length ? cars.map((c) => `
+            <div class="mini-row">
+              <span><strong>${esc(c.brand)} ${esc(c.model)}</strong><br><small>${esc(c.country)} · ${money(c.price)} دلار</small></span>
+              <a class="mini-btn" href="#/car?id=${encodeURIComponent(c.id)}">جزئیات</a>
+            </div>`).join('') : '<p class="hint">هنوز خودرویی ذخیره نکرده‌اید.</p>'}
+        </section>
+      </div>`;
+    return;
+  }
+
+  if (role === 'seller') {
+    const listings = DB.get('plakiran.listings', []);
+    const requests = DB.get('plakiran.requests', []);
+    box.innerHTML = `
+      <div class="file-grid">
+        <section class="block">
+          <header class="block-head"><h2>آگهی‌های من</h2><p>آگهی‌های ثبت‌شده در بازار اعضا و بازار جهانی.</p></header>
+          ${listings.length ? listings.map((l) => `
+            <div class="mini-row">
+              <span><strong>${esc(l.brand)} ${esc(l.model)}</strong><br><small>${esc(l.year || '')} · ${esc(l.price || '—')} ${esc(l.currency || '')}</small></span>
+              <small class="muted">${faDate(l.createdAt)}</small>
+            </div>`).join('') : '<p class="hint">آگهی‌ای ثبت نشده است؛ از بازار اعضا ثبت کنید.</p>'}
+        </section>
+        <section class="block">
+          <header class="block-head"><h2>درخواست‌های خریداران</h2><p>درخواست‌ها و آگهی‌های موجود در بازار.</p></header>
+          ${requests.length ? requests.map((r) => `
+            <div class="mini-row">
+              <span><strong>${esc(r.title)}</strong><br><small>${esc(r.type || '')} · ${esc(r.city || '')}</small></span>
+              <small class="muted">${faDate(r.createdAt)}</small>
+            </div>`).join('') : '<p class="hint">درخواستی ثبت نشده است.</p>'}
+        </section>
+      </div>`;
+    return;
+  }
+
+  if (role === 'customs') {
+    box.innerHTML = `
+      <section class="block">
+        <header class="block-head"><h2>پنل گمرک و ترخیص</h2><p>پرونده‌هایی که در مرحله گمرک هستند (مراحل ۱۰ تا ۱۳).</p></header>
+        ${fileRows(orders.filter((o) => (o.stage || 0) >= 9 && (o.stage || 0) <= 12))}
+        <p class="hint">ارزیابی، پرداخت، ترخیص و خروج از گمرک در پرونده دیجیتال هر خودرو ثبت می‌شود؛ پرداخت‌ها آزمایشی است.</p>
+      </section>`;
+    return;
+  }
+
+  if (role === 'standard') {
+    box.innerHTML = `
+      <section class="block">
+        <header class="block-head"><h2>پنل استاندارد</h2><p>پرونده‌هایی که در مرحله استاندارد هستند (مراحل ۱۴ و ۱۵).</p></header>
+        ${fileRows(orders.filter((o) => (o.stage || 0) >= 13 && (o.stage || 0) <= 14))}
+        <p class="hint">تأییدیه استاندارد فقط پس از دریافت سند واقعی ثبت می‌شود.</p>
+      </section>`;
+    return;
+  }
+
+  if (role === 'rahvar') {
+    box.innerHTML = `
+      <section class="block">
+        <header class="block-head"><h2>پنل راهور و شماره‌گذاری</h2><p>پرونده‌هایی که در مرحله راهور هستند (مراحل ۱۶ تا ۱۸).</p></header>
+        ${fileRows(orders.filter((o) => (o.stage || 0) >= 15 && (o.stage || 0) <= 17))}
+        <p class="hint">شماره پلاک در این نسخه ساخته نمی‌شود؛ فقط وضعیت ثبت می‌شود.</p>
+      </section>`;
+    return;
+  }
+
+  box.innerHTML = `
+    <section class="block">
+      <header class="block-head"><h2>همه پرونده‌ها (مدیر)</h2><p>پرونده‌ها با مرحله و لینک پرونده دیجیتال.</p></header>
+      ${fileRows(orders)}
+      <p class="hint">گزارش‌ها: ${fa(orders.length)} پرونده، ${fa(DB.get(K_SERVICE_REQ, []).length)} درخواست خدمات، ${fa(DB.get(K_GOV_LOG, []).length)} تبادل آزمایشی با سازمان‌ها.</p>
+    </section>`;
+}
+
+function initGlobal() {
+  ['#gSearch', '#gCountry', '#gBrand', '#gYear', '#gSort'].forEach((sel) => {
+    const el = $(sel);
+    if (!el) return;
+    el.addEventListener('input', () => {
+      if (sel === '#gSearch') globalState.q = el.value;
+      if (sel === '#gCountry') globalState.country = el.value;
+      if (sel === '#gBrand') globalState.brand = el.value;
+      if (sel === '#gYear') globalState.year = el.value;
+      if (sel === '#gSort') globalState.sort = el.value;
+      renderGlobal();
+    });
+    el.addEventListener('change', () => {
+      if (sel === '#gSearch') globalState.q = el.value;
+      if (sel === '#gCountry') globalState.country = el.value;
+      if (sel === '#gBrand') globalState.brand = el.value;
+      if (sel === '#gYear') globalState.year = el.value;
+      if (sel === '#gSort') globalState.sort = el.value;
+      renderGlobal();
+    });
+  });
+
+  if ($('#gClear')) {
+    $('#gClear').addEventListener('click', () => {
+      globalState.q = '';
+      globalState.country = '';
+      globalState.brand = '';
+      globalState.year = '';
+      globalState.sort = 'new';
+      ['#gSearch', '#gCountry', '#gBrand', '#gYear'].forEach((sel) => {
+        const el = $(sel);
+        if (el) el.value = '';
+      });
+      if ($('#gSort')) $('#gSort').value = 'new';
+      renderGlobal();
+    });
+  }
+
+  const grid = $('#gResults');
+  if (grid) {
+    grid.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-fav]');
+      if (!btn) return;
+      const on = toggleFav('car:' + btn.dataset.fav);
+      renderGlobal();
+      toast(on ? 'به علاقه‌مندی‌ها اضافه شد' : 'از علاقه‌مندی‌ها حذف شد', 'ok');
+    });
+  }
+
+  const carWrap = $('#carWrap');
+  if (carWrap) {
+    carWrap.addEventListener('click', (e) => {
+      const fav = e.target.closest('[data-fav]');
+      if (fav) {
+        const on = toggleFav('car:' + fav.dataset.fav);
+        renderCarView();
+        toast(on ? 'به علاقه‌مندی‌ها اضافه شد' : 'از علاقه‌مندی‌ها حذف شد', 'ok');
+        return;
+      }
+      const buy = e.target.closest('[data-buy]');
+      if (buy) purchaseFromListing(buy.dataset.buy);
+    });
+  }
+}
+
+function initServices() {
+  const chips = $('#serviceChips');
+  if (chips) {
+    chips.addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-service-role]');
+      if (!chip) return;
+      serviceState.role = chip.dataset.serviceRole || '';
+      renderServices();
+    });
+  }
+
+  const list = $('#serviceResults');
+  if (list) {
+    list.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-request-service]');
+      if (!btn) return;
+      requestService(btn.dataset.requestService);
+    });
+  }
+}
+
+function initAi() {
+  const buyer = $('#aiBuyerForm');
+  if (buyer) {
+    buyer.addEventListener('submit', (e) => {
+      e.preventDefault();
+      aiBuyerSearch($('#aiBuyerQuery') ? $('#aiBuyerQuery').value : '');
+    });
+  }
+
+  const advisor = $('#aiAdvisorForm');
+  if (advisor) {
+    advisor.addEventListener('submit', (e) => {
+      e.preventDefault();
+      aiAdvisorCheck();
+    });
+  }
+
+  const trade = $('#aiTradeForm');
+  if (trade) {
+    trade.addEventListener('submit', (e) => {
+      e.preventDefault();
+      aiTradeDraft();
+    });
+  }
+
+  const view = $('#view-ai');
+  if (view) {
+    view.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-copy-draft]');
+      if (!btn) return;
+      const out = $('#aiTradeOut');
+      copyText(out ? out.dataset.draft || '' : '');
+      toast('متن درخواست کپی شد', 'ok');
+    });
+  }
+}
+
+function initGov() {
+  const box = $('#govResults');
+  if (!box) return;
+  box.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-gov-send]');
+    if (!btn) return;
+    sendGovRequest(btn.dataset.govSend);
+  });
+}
+
+function initDash() {
+  const sel = $('#dashRole');
+  if (sel) {
+    sel.addEventListener('change', () => {
+      DB.set(K_ROLE, sel.value);
+      renderDash();
+      toast('نقش داشبورد عوض شد', 'ok');
+    });
+  }
 }
