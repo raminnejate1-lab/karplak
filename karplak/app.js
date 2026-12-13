@@ -1993,6 +1993,11 @@ function renderFile() {
       <div class="status-list status-list--grid">${timeline}</div>
     </section>
 
+    <section class="block">
+      <header class="block-head"><h2>نقشه مسیر (نمایشی)</h2><p>مسیر آزمایشی خودرو از مبدأ تا تحویل در ایران.</p></header>
+      <div class="route-map" id="fileMap"></div>
+    </section>
+
     <div class="file-grid">
       <section class="block">
         <header class="block-head"><h2>یادداشت‌ها</h2><p>یادداشت داخلی پرونده؛ در Audit Trail هم ثبت می‌شود.</p></header>
@@ -2008,6 +2013,8 @@ function renderFile() {
         <div class="mini-list">${audit}</div>
       </section>
     </div>`;
+
+  renderFileMap(order);
 }
 
 function initFile() {
@@ -3915,7 +3922,7 @@ function initMarket() {
 }
 
 /* ==================== مسیریابی ==================== */
-const ROUTES = ['home', 'global', 'car', 'quote', 'order', 'plates', 'market', 'services', 'route', 'track', 'file', 'ai', 'gov', 'countries', 'dash', 'reports', 'help', 'marketing', 'about', 'admin'];
+const ROUTES = ['home', 'global', 'car', 'quote', 'order', 'plates', 'market', 'services', 'route', 'track', 'file', 'deals', 'ai', 'gov', 'countries', 'dash', 'reports', 'help', 'marketing', 'about', 'admin'];
 
 function navigate() {
   const raw = String(location.hash || '').replace(/^#\/?/, '').split('?')[0];
@@ -3937,6 +3944,7 @@ function navigate() {
   if (name === 'services') renderServices();
   if (name === 'gov') renderGov();
   if (name === 'dash') renderDash();
+  if (name === 'deals') renderDeals();
   if (name === 'countries') renderCountries();
   if (name === 'reports') renderReports();
   if (name === 'help') renderHelp();
@@ -3961,6 +3969,7 @@ function init() {
   initAi();
   initGov();
   initDash();
+  initDeals();
   initCountries();
   initReports();
   initHelp();
@@ -4048,6 +4057,7 @@ const ROLE_LIST = [
   { key: 'customs', name: 'کارگزار گمرکی', hint: 'پرونده گمرکی، ارزیابی و ترخیص' },
   { key: 'standard', name: 'متخصص استاندارد', hint: 'مدارک استاندارد و تأییدیه' },
   { key: 'rahvar', name: 'راهور', hint: 'بازدید، نتیجه و شماره‌گذاری' },
+  { key: 'delivery', name: 'مسئول تحویل', hint: 'تحویل خودرو، صورتجلسه و بستن پرونده' },
   { key: 'admin', name: 'مدیر کارپلاک', hint: 'همه پرونده‌ها، گزارش‌ها و مدیریت' }
 ];
 
@@ -4252,6 +4262,7 @@ function renderCarView() {
       </div>
       <div class="carhero-actions">
         <button type="button" class="btn btn-gold" data-buy="${esc(car.id)}">درخواست خرید و ایجاد پرونده</button>
+        <button type="button" class="mini-btn mini-btn--gold" data-offer="${esc(car.id)}">ثبت پیشنهاد قیمت</button>
         <button type="button" class="mini-btn${fav ? ' mini-btn--gold' : ''}" data-fav="${esc(car.id)}">${fav ? 'در علاقه‌مندی‌ها' : 'ذخیره در علاقه‌مندی‌ها'}</button>
         <a class="mini-btn" href="#/quote">محاسبه هزینه تمام‌شده</a>
         <a class="mini-btn" href="#/services">درخواست کارشناسی</a>
@@ -4684,6 +4695,16 @@ function renderDashPanel() {
     return;
   }
 
+  if (role === 'delivery') {
+    box.innerHTML = `
+      <section class="block">
+        <header class="block-head"><h2>پنل تحویل نهایی</h2><p>پرونده‌هایی که آماده تحویل یا بسته شده‌اند (مراحل ۱۹ و ۲۰).</p></header>
+        ${fileRows(orders.filter((o) => (o.stage || 0) >= 18))}
+        <p class="hint">تحویل با صورتجلسه، تصاویر و بستن پرونده در پرونده دیجیتال ثبت می‌شود.</p>
+      </section>`;
+    return;
+  }
+
   box.innerHTML = `
     <section class="block">
       <header class="block-head"><h2>همه پرونده‌ها (مدیر)</h2><p>پرونده‌ها با مرحله و لینک پرونده دیجیتال.</p></header>
@@ -4753,6 +4774,15 @@ function initGlobal() {
       }
       const buy = e.target.closest('[data-buy]');
       if (buy) purchaseFromListing(buy.dataset.buy);
+
+      const offer = e.target.closest('[data-offer]');
+      if (offer) {
+        const order = createDeal(offer.dataset.offer, window.prompt('پیشنهاد قیمت خود را به دلار بنویسید', ''));
+        if (order) {
+          toast('پیشنهاد ثبت شد؛ معامله در «مدیریت معاملات» است', 'ok');
+          location.hash = '#/deals';
+        }
+      }
     });
   }
 }
@@ -5097,3 +5127,183 @@ function initHelp() {
 function initCountries() {
   renderCountries();
 }
+
+
+
+/* ==================== مدیریت معاملات ==================== */
+const K_DEALS = 'plakiran.deals';
+const DEAL_STAGES = ['درخواست خرید', 'پیشنهاد قیمت', 'پیش‌فاکتور', 'قرارداد', 'پرداخت (آزمایشی)', 'شروع صادرات'];
+
+function dealList() {
+  return DB.get(K_DEALS, []);
+}
+
+function createDeal(carId, offer) {
+  const car = GLOBAL_CARS.find((c) => c.id === carId);
+  if (!car) return null;
+
+  const linked = purchaseFromListingCode(car);
+
+  const all = dealList();
+  all.unshift({
+    id: 'd-' + Date.now().toString(36),
+    at: new Date().toISOString(),
+    code: linked,
+    car: car.brand + ' ' + car.model + ' ' + car.year,
+    carId: car.id,
+    seller: sellerName(car.seller),
+    ask: car.price,
+    offer: Number(offer) || car.price,
+    stage: 0,
+    history: [{ at: new Date().toISOString(), text: 'درخواست خرید ثبت شد.' }]
+  });
+  DB.set(K_DEALS, all);
+  return all[0];
+}
+
+function purchaseFromListingCode(car) {
+  const same = DB.get(K.orders, []).find((o) => o.listingId === car.id);
+  if (same) return same.code;
+
+  const order = {
+    code: makeCode(),
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    stage: 0,
+    source: 'market',
+    listingId: car.id,
+    data: {
+      make: car.brand,
+      model: car.model,
+      year: toLatin(car.year),
+      engineCc: car.cc ? toLatin(String(car.cc)) : '',
+      fuelType: car.fuel,
+      vin: car.vin,
+      originCountry: car.country,
+      originCity: car.city,
+      plateTypeLabel: 'در انتظار انتخاب',
+      customerName: '',
+      phone: ''
+    }
+  };
+
+  const allOrders = DB.get(K.orders, []);
+  allOrders.unshift(order);
+  DB.set(K.orders, allOrders);
+
+  const f = fileOf(order);
+  f.notes.unshift({ at: new Date().toISOString(), text: 'معامله از بازار جهانی برای ' + car.brand + ' ' + car.model });
+  fileAudit(order, 'درخواست خرید', 'فروشنده: ' + sellerName(car.seller) + ' · قیمت اعلامی: ' + car.price + ' دلار');
+  saveFileOrder(order);
+
+  return order.code;
+}
+
+function advanceDeal(id) {
+  const all = dealList();
+  const deal = all.find((d) => d.id === id);
+  if (!deal) return;
+
+  if (deal.stage >= DEAL_STAGES.length - 1) {
+    toast('این معامله در آخرین مرحله است', 'err');
+    return;
+  }
+
+  deal.stage += 1;
+  deal.history.unshift({
+    at: new Date().toISOString(),
+    text: 'مرحله «' + DEAL_STAGES[deal.stage] + '» ثبت شد' + (deal.stage === 4 ? ' (پرداخت شبیه‌سازی‌شده)' : '')
+  });
+
+  if (deal.stage === 5) {
+    const order = findOrder(deal.code || '');
+    if (order) fileAudit(order, 'شروع صادرات', 'معامله به مرحله صادرات رفت.');
+  }
+
+  DB.set(K_DEALS, all);
+  renderDeals();
+  toast('معامله به مرحله «' + DEAL_STAGES[deal.stage] + '» رفت', 'ok');
+}
+
+function renderDeals() {
+  const box = $('#dealList');
+  if (!box) return;
+
+  const all = dealList();
+  box.innerHTML = all.length ? all.map((d) => `
+    <div class="deal-card">
+      <div class="car-head">
+        <h3>${esc(d.car)}</h3>
+        <span class="doc-badge doc-badge--checked">${esc(DEAL_STAGES[d.stage] || '—')}</span>
+      </div>
+      <p class="car-line">فروشنده: ${esc(d.seller)} · قیمت اعلامی: ${money(d.ask)} دلار · پیشنهاد شما: ${money(d.offer)} دلار</p>
+      <div class="deal-steps">
+        ${DEAL_STAGES.map((s, i) => `<span class="deal-step${i < d.stage ? ' is-done' : i === d.stage ? ' is-current' : ''}">${esc(s)}</span>`).join('')}
+      </div>
+      <div class="mini-list">
+        ${(d.history || []).slice(0, 4).map((h) => `<div class="mini-row"><span>${esc(h.text)}</span><small class="muted">${faDate(h.at)}</small></div>`).join('')}
+      </div>
+      <div class="member-actions">
+        <button type="button" class="mini-btn mini-btn--gold" data-deal-next="${esc(d.id)}">مرحله بعد</button>
+        <a class="mini-btn" href="#/car?id=${encodeURIComponent(d.carId)}">خودرو</a>
+        ${d.code ? `<a class="mini-btn" href="#/file?code=${encodeURIComponent(d.code)}">پرونده</a>` : ''}
+      </div>
+    </div>`).join('') : '<p class="empty-state">هنوز معامله‌ای ثبت نشده است؛ از جزئیات یک خودرو در بازار جهانی «درخواست خرید» بزنید.</p>';
+}
+
+function initDeals() {
+  const box = $('#dealList');
+  if (box) {
+    box.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-deal-next]');
+      if (!btn) return;
+      advanceDeal(btn.dataset.dealNext);
+    });
+  }
+
+  const view = $('#view-deals');
+  if (view) view.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-deal-next]');
+    if (!btn) return;
+    advanceDeal(btn.dataset.dealNext);
+  });
+
+  renderDeals();
+}
+
+function renderFileMap(order) {
+  const box = $('#fileMap');
+  if (!box) return;
+
+  const stage = order.stage || 0;
+  const nodes = [
+    { label: 'مبدأ', at: 1 },
+    { label: 'بندر / مرز خروج', at: 4 },
+    { label: 'حمل بین‌المللی', at: 7 },
+    { label: 'مرز ایران', at: 9 },
+    { label: 'گمرک و ترخیص', at: 12 },
+    { label: 'تحویل در ایران', at: 18 }
+  ];
+
+  const w = 320;
+  const step = w / (nodes.length - 1);
+
+  box.innerHTML = `
+    <svg viewBox="0 0 ${w} 90" class="file-map-svg" role="img" aria-label="نقشه مسیر آزمایشی">
+      <line x1="14" y1="34" x2="${w - 14}" y2="34" stroke="#dbe3f0" stroke-width="4" stroke-linecap="round"/>
+      ${nodes.map((n, i) => {
+        const x = 14 + step * i;
+        const done = stage >= n.at;
+        const current = !done && (i === 0 || stage >= nodes[i - 1].at);
+        const fill = done ? '#0f7a6e' : current ? '#d8a33c' : '#e6ebf5';
+        const color = done || current ? '#fff' : '#8794a7';
+        return `
+          <circle cx="${x}" cy="34" r="9" fill="${fill}"/>
+          <text x="${x}" y="38" text-anchor="middle" font-size="9" font-family="Tahoma,sans-serif" fill="${color}">${fa(i + 1)}</text>
+          <text x="${x}" y="62" text-anchor="middle" font-size="8" font-family="Tahoma,sans-serif" fill="#5d6b80">${esc(n.label.slice(0, 12))}</text>`;
+      }).join('')}
+    </svg>
+    <p class="hint">این نقشه نمایشی است و رهگیری واقعی (GPS یا بندری) نیست.</p>`;
+}
+
+function initDeals2() {}

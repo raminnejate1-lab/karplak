@@ -1120,3 +1120,25 @@ select.input{appearance:none;background-image:linear-gradient(45deg,transparent 
   .carhero{padding:1.1rem}
   .market-toolbar .input{flex:1 1 100%}
 }
+
+
+
+/* ============ مدیریت معاملات و نقشه مسیر ============ */
+.deal-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:1.1rem;box-shadow:var(--shadow-sm);margin-bottom:.8rem;
+  display:flex;flex-direction:column;gap:.5rem;
+}
+.deal-steps{display:flex;flex-wrap:wrap;gap:.35rem}
+.deal-step{
+  font-size:.72rem;font-weight:700;border-radius:999px;padding:.18rem .6rem;
+  background:#f1f4fa;color:#8794a7;border:1px dashed #dfe5f0;
+}
+.deal-step.is-done{background:#e7f5f1;color:#0f6b60;border-color:#cbe9e2;border-style:solid}
+.deal-step.is-current{background:var(--gold-soft);color:#6b5218;border-color:#e8d0a2;border-style:solid}
+
+.route-map{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:.8rem 1rem;box-shadow:var(--shadow-sm)}
+.file-map-svg{width:100%;height:auto;display:block}
+@media (max-width:480px){
+  .file-map-svg text{font-size:7px}
+}
