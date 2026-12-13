@@ -1240,7 +1240,7 @@ function prefillOrderFromQuote() {
 
   const makeMap = { 'بی‌وای‌دی': 'BYD' };
   set('make', makeMap[car.brand] || car.brand);
-  set('model', car.model + ' ' + car.year);
+  set('model', car.model);
   set('year', toLatin(car.year));
   set('engineCc', car.cc ? toLatin(String(car.cc)) : '');
   set('fuelType', car.fuel);
@@ -4189,7 +4189,7 @@ function purchaseFromListing(carId) {
     listingId: car.id,
     data: {
       make: car.brand,
-      model: car.model + ' ' + car.year,
+      model: car.model,
       year: toLatin(car.year),
       engineCc: car.cc ? toLatin(String(car.cc)) : '',
       fuelType: car.fuel,
